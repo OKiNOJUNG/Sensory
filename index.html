@@ -196,6 +196,7 @@
                 opacity: 0;
                 transform: translateY(12px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -207,9 +208,17 @@
         }
 
         @keyframes floatCard {
-            0% { transform: translatey(0px); }
-            50% { transform: translatey(-12px); }
-            100% { transform: translatey(0px); }
+            0% {
+                transform: translatey(0px);
+            }
+
+            50% {
+                transform: translatey(-12px);
+            }
+
+            100% {
+                transform: translatey(0px);
+            }
         }
 
         /* --- Self-Service Phone + One-Time Code Styles --- */
@@ -515,13 +524,13 @@
             color: #444;
         }
 
-        .q6-btn-label input:checked + .q6-btn-box {
+        .q6-btn-label input:checked+.q6-btn-box {
             background: linear-gradient(135deg, #D4AF37, #B8860B);
             border-color: #8a6d3b;
             box-shadow: 0 4px 12px rgba(212, 175, 55, 0.35);
         }
 
-        .q6-btn-label input:checked + .q6-btn-box .q6-btn-num {
+        .q6-btn-label input:checked+.q6-btn-box .q6-btn-num {
             color: #fff;
         }
 
@@ -574,9 +583,20 @@
         }
 
         @keyframes pulseDot {
-            0% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(1.25); }
-            100% { opacity: 1; transform: scale(1); }
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(1.25);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
 
         #activeFilters {
@@ -584,6 +604,76 @@
             flex-wrap: wrap;
             gap: 8px;
             margin-bottom: 14px;
+        }
+
+        .filter-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 8px 10px;
+            align-items: end;
+            background: #fffdf5;
+            border: 1.5px solid rgba(212, 175, 55, 0.35);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+
+        .filter-item label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #8a6d3b;
+            margin-bottom: 4px;
+        }
+
+        .filter-item select,
+        .filter-item input[type="date"] {
+            width: 100%;
+            padding: 6px 9px;
+            font-size: 0.82rem;
+            border: 1.5px solid #e0d6b8;
+            border-radius: 8px;
+            background: #fff;
+            font-family: 'Prompt', sans-serif;
+            color: #333;
+            outline: none;
+        }
+
+        .filter-item select:focus,
+        .filter-item input[type="date"]:focus {
+            border-color: var(--gold-primary);
+        }
+
+        .btn-clear-filter {
+            width: 100%;
+            padding: 7px 10px;
+            background: #fff;
+            color: #8a6d3b;
+            border: 1.5px solid var(--gold-primary);
+            border-radius: 8px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-clear-filter:hover {
+            background: var(--gold-primary);
+            color: #fff;
+        }
+
+        .top-table tbody tr.clickable-row {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .top-table tbody tr.clickable-row:hover {
+            background: #fff8e1;
+        }
+
+        .top-table tbody tr.active-filter-row {
+            background: #fff3cd;
         }
 
         .filter-badge {
@@ -815,7 +905,7 @@
             min-height: 1584px;
             height: 1584px;
             background: #ffffff;
-            padding: 36px 40px;
+            padding: 22px 40px 26px;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
@@ -826,13 +916,42 @@
             overflow: hidden;
         }
 
+        .a4-top-filter-bar {
+            width: 100%;
+            background: #fff9e6;
+            border: 1px solid #e3cf96;
+            border-radius: 8px;
+            padding: 4px 12px;
+            margin-bottom: 10px;
+            font-size: 0.74rem;
+            line-height: 1.3;
+            color: #5c461c;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .a4-top-filter-bar b {
+            color: #8a6d3b;
+            flex-shrink: 0;
+        }
+
+        .a4-top-filter-bar span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
         .a4-page-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-end;
             border-bottom: 3px solid #D4AF37;
-            padding-bottom: 10px;
-            margin-bottom: 16px;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
             flex-shrink: 0;
         }
 
@@ -853,7 +972,7 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 18px;
-            margin-bottom: 16px;
+            margin-bottom: 10px;
             flex-shrink: 0;
         }
 
@@ -957,7 +1076,14 @@
         .a4-table-wrap {
             flex: 1;
             width: 100%;
-            overflow: visible;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .a4-chart-card .top-table th,
+        .a4-chart-card .top-table td {
+            padding: 5px 7px;
+            font-size: 0.82rem;
         }
 
         .a4-report-table {
@@ -993,16 +1119,18 @@
         }
 
         @media (max-width: 768px) {
+
             .charts-symmetrical-grid,
             .stat-grid {
                 grid-template-columns: 1fr;
             }
+
             .glass-card {
                 padding: 25px 18px;
             }
         }
     </style>
-<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+</head>
 
 <body>
     <div class="bg-fixed"></div>
@@ -1013,7 +1141,10 @@
         <!-- หน้าเข้าสู่ระบบ (ลงทะเบียนเบอร์มือถือ + รับรหัสครั้งเดียวในมือถือเครื่องเดียว) -->
         <div id="loginSection" class="glass-card float-anim"
             style="margin-top: 5vh; max-width: 520px; margin-left: auto; margin-right: auto;">
-            <div class="logo-text">BLEND285</div>
+            <div class="logo-text" id="logoSecret"
+                style="cursor: default; user-select: none; -webkit-user-select: none; touch-action: manipulation;"
+                onclick="logoTap()">
+                BLEND285</div>
             <p class="sub-logo" style="margin-bottom: 22px;">ระบบบันทึกผลการทดสอบสุรา Sensory Test</p>
 
             <div class="step-box">
@@ -1050,7 +1181,7 @@
                 <button type="button" class="btn-gold" onclick="checkLogin()">เข้าสู่ระบบทำแบบสอบถาม</button>
             </div>
 
-            <div style="text-align: center; margin-top: 8px;">
+            <div id="adminLinkWrap" class="hidden" style="text-align: center; margin-top: 8px;">
                 <button type="button" class="admin-link-btn" onclick="promptAdminLogin()">
                     🔐 สำหรับผู้จัดงาน / ดูสรุปผล Dashboard & พิมพ์ QR หน้างาน
                 </button>
@@ -1063,16 +1194,21 @@
                 <button type="button" class="btn-back-home" onclick="goHome()">
                     🏠 กลับหน้าแรก
                 </button>
-                <span id="activeTesterBadge" style="font-size:0.85rem; color:#8a6d3b; font-weight:500;">สิทธิ์เข้าใช้งาน: ยืนยันแล้ว (1 ครั้ง/วัน)</span>
+                <span id="activeTesterBadge"
+                    style="font-size:0.85rem; color:#8a6d3b; font-weight:500;">สิทธิ์เข้าใช้งาน: ยืนยันแล้ว (1
+                    ครั้ง/วัน)</span>
             </div>
 
             <h2 style="text-align:center; color:#B8860B; margin-bottom:30px; font-weight:700;">แบบสอบถาม</h2>
 
             <div class="form-group" id="grp_q1">
-                <div class="form-header"><span class="q-badge">1</span> สถานที่ทดสอบ <span style="color:red">*</span></div>
+                <div class="form-header"><span class="q-badge">1</span> สถานที่ทดสอบ <span style="color:red">*</span>
+                </div>
                 <div class="options-grid">
-                    <label class="option-item"><input type="radio" name="q1" value="อาคารแสงโสม พหลโยธิน"> อาคารแสงโสม พหลโยธิน</label>
-                    <label class="option-item"><input type="radio" name="q1" value="โรงงาน สุรากระทิงแดง (1988) จำกัด"> โรงงาน สุรากระทิงแดง (1988) จำกัด</label>
+                    <label class="option-item"><input type="radio" name="q1" value="อาคารแสงโสม พหลโยธิน"> อาคารแสงโสม
+                        พหลโยธิน</label>
+                    <label class="option-item"><input type="radio" name="q1" value="โรงงาน สุรากระทิงแดง (1988) จำกัด">
+                        โรงงาน สุรากระทิงแดง (1988) จำกัด</label>
                 </div>
             </div>
 
@@ -1096,7 +1232,8 @@
             </div>
 
             <div class="form-group" id="grp_q4">
-                <div class="form-header"><span class="q-badge">4</span> เครื่องดื่มที่นิยม (เลือกได้มากกว่า 1) <span style="color:red">*</span></div>
+                <div class="form-header"><span class="q-badge">4</span> เครื่องดื่มที่นิยม (เลือกได้มากกว่า 1) <span
+                        style="color:red">*</span></div>
                 <div class="options-grid">
                     <label class="option-item"><input type="checkbox" name="q4" value="Black Label"> Black Label</label>
                     <label class="option-item"><input type="checkbox" name="q4" value="Red Label"> Red Label</label>
@@ -1111,15 +1248,18 @@
                         <div class="other-label-wrap">
                             <input type="checkbox" name="q4" id="q4_other_chk" value="อื่นๆ"
                                 style="margin-right:15px; accent-color:#8a6d3b; transform:scale(1.2);">
-                            <span style="cursor:pointer;" onclick="document.getElementById('q4_other_chk').click()">อื่นๆ (โปรดระบุ) :</span>
+                            <span style="cursor:pointer;"
+                                onclick="document.getElementById('q4_other_chk').click()">อื่นๆ (โปรดระบุ) :</span>
                         </div>
-                        <input type="text" id="q4_other_txt" class="other-input-field" disabled placeholder="ระบุยี่ห้อ...">
+                        <input type="text" id="q4_other_txt" class="other-input-field" disabled
+                            placeholder="ระบุยี่ห้อ...">
                     </div>
                 </div>
             </div>
 
             <div class="form-group" id="grp_q5">
-                <div class="form-header"><span class="q-badge">5</span> ความถี่ในการดื่ม <span style="color:red">*</span></div>
+                <div class="form-header"><span class="q-badge">5</span> ความถี่ในการดื่ม <span
+                        style="color:red">*</span></div>
                 <select id="q5">
                     <option value="" disabled selected>กรุณาเลือก...</option>
                     <option value="ทุกวัน">ทุกวัน</option>
@@ -1144,32 +1284,78 @@
                     <div class="q6-row-card">
                         <div class="q6-header">🥇 ชอบมากที่สุด</div>
                         <div class="q6-options">
-                            <label class="q6-btn-label"><input type="radio" name="q6_r1" value="512" onchange="checkGrid(this)"><div class="q6-btn-box"><div class="q6-btn-num">512</div></div></label>
-                            <label class="q6-btn-label"><input type="radio" name="q6_r1" value="524" onchange="checkGrid(this)"><div class="q6-btn-box"><div class="q6-btn-num">524</div></div></label>
-                            <label class="q6-btn-label"><input type="radio" name="q6_r1" value="536" onchange="checkGrid(this)"><div class="q6-btn-box"><div class="q6-btn-num">536</div></div></label>
+                            <label class="q6-btn-label"><input type="radio" name="q6_r1" value="512"
+                                    onchange="checkGrid(this)">
+                                <div class="q6-btn-box">
+                                    <div class="q6-btn-num">512</div>
+                                </div>
+                            </label>
+                            <label class="q6-btn-label"><input type="radio" name="q6_r1" value="524"
+                                    onchange="checkGrid(this)">
+                                <div class="q6-btn-box">
+                                    <div class="q6-btn-num">524</div>
+                                </div>
+                            </label>
+                            <label class="q6-btn-label"><input type="radio" name="q6_r1" value="536"
+                                    onchange="checkGrid(this)">
+                                <div class="q6-btn-box">
+                                    <div class="q6-btn-num">536</div>
+                                </div>
+                            </label>
                         </div>
                     </div>
                     <div class="q6-row-card">
                         <div class="q6-header">🥈 ชอบปานกลาง</div>
                         <div class="q6-options">
-                            <label class="q6-btn-label"><input type="radio" name="q6_r2" value="512" onchange="checkGrid(this)"><div class="q6-btn-box"><div class="q6-btn-num">512</div></div></label>
-                            <label class="q6-btn-label"><input type="radio" name="q6_r2" value="524" onchange="checkGrid(this)"><div class="q6-btn-box"><div class="q6-btn-num">524</div></div></label>
-                            <label class="q6-btn-label"><input type="radio" name="q6_r2" value="536" onchange="checkGrid(this)"><div class="q6-btn-box"><div class="q6-btn-num">536</div></div></label>
+                            <label class="q6-btn-label"><input type="radio" name="q6_r2" value="512"
+                                    onchange="checkGrid(this)">
+                                <div class="q6-btn-box">
+                                    <div class="q6-btn-num">512</div>
+                                </div>
+                            </label>
+                            <label class="q6-btn-label"><input type="radio" name="q6_r2" value="524"
+                                    onchange="checkGrid(this)">
+                                <div class="q6-btn-box">
+                                    <div class="q6-btn-num">524</div>
+                                </div>
+                            </label>
+                            <label class="q6-btn-label"><input type="radio" name="q6_r2" value="536"
+                                    onchange="checkGrid(this)">
+                                <div class="q6-btn-box">
+                                    <div class="q6-btn-num">536</div>
+                                </div>
+                            </label>
                         </div>
                     </div>
                     <div class="q6-row-card">
                         <div class="q6-header">🥉 ชอบน้อยที่สุด</div>
                         <div class="q6-options">
-                            <label class="q6-btn-label"><input type="radio" name="q6_r3" value="512" onchange="checkGrid(this)"><div class="q6-btn-box"><div class="q6-btn-num">512</div></div></label>
-                            <label class="q6-btn-label"><input type="radio" name="q6_r3" value="524" onchange="checkGrid(this)"><div class="q6-btn-box"><div class="q6-btn-num">524</div></div></label>
-                            <label class="q6-btn-label"><input type="radio" name="q6_r3" value="536" onchange="checkGrid(this)"><div class="q6-btn-box"><div class="q6-btn-num">536</div></div></label>
+                            <label class="q6-btn-label"><input type="radio" name="q6_r3" value="512"
+                                    onchange="checkGrid(this)">
+                                <div class="q6-btn-box">
+                                    <div class="q6-btn-num">512</div>
+                                </div>
+                            </label>
+                            <label class="q6-btn-label"><input type="radio" name="q6_r3" value="524"
+                                    onchange="checkGrid(this)">
+                                <div class="q6-btn-box">
+                                    <div class="q6-btn-num">524</div>
+                                </div>
+                            </label>
+                            <label class="q6-btn-label"><input type="radio" name="q6_r3" value="536"
+                                    onchange="checkGrid(this)">
+                                <div class="q6-btn-box">
+                                    <div class="q6-btn-num">536</div>
+                                </div>
+                            </label>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="form-group" id="grp_q7">
-                <div class="form-header"><span class="q-badge">7</span> ความใกล้เคียงของรสชาติ <span style="color:red">*</span></div>
+                <div class="form-header"><span class="q-badge">7</span> ความใกล้เคียงของรสชาติ <span
+                        style="color:red">*</span></div>
                 <select id="q7">
                     <option value="" disabled selected>กรุณาเลือก...</option>
                     <option value="512-524">512-524</option>
@@ -1185,7 +1371,8 @@
             </div>
 
             <button type="button" class="btn-gold" onclick="submitForm()">ยืนยันส่งคำตอบ</button>
-            <button type="button" class="btn-gold" style="background:#888; margin-top:15px; box-shadow:none;" onclick="goHome()">กลับหน้าแรก</button>
+            <button type="button" class="btn-gold" style="background:#888; margin-top:15px; box-shadow:none;"
+                onclick="goHome()">กลับหน้าแรก</button>
         </form>
 
         <!-- หน้าสรุปผลการทดสอบ (เฉพาะผู้จัดงาน/ผู้ดูแลระบบ) -->
@@ -1194,7 +1381,8 @@
                 <div>
                     <h2 style="color:#B8860B; margin:0; font-size:1.75rem;">สรุปผลการทดสอบ(Sensory Test)</h2>
                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:4px;">
-                        <span style="color:#666; font-size:0.88rem;">Real-time Data Dashboard <span id="lastUpdatedText"></span></span>
+                        <span style="color:#666; font-size:0.88rem;">Real-time Data Dashboard <span
+                                id="lastUpdatedText"></span></span>
                         <span class="auto-refresh-indicator">
                             <span class="pulse-dot"></span> อัปเดตอัตโนมัติเมื่อมีข้อมูลใหม่
                         </span>
@@ -1205,6 +1393,44 @@
                     <button class="btn-share" onclick="openQrPosterModal()">🖨️ พิมพ์ป้าย QR หน้างาน</button>
                     <button class="btn-share" onclick="exportReportA4()">📥 Download Report (A4)</button>
                     <button class="btn-back-home" onclick="goHome()">🏠 กลับหน้าแรก</button>
+                </div>
+            </div>
+
+            <div class="filter-bar no-print" id="dashboardFilterBar">
+                <div class="filter-item">
+                    <label for="filterQ1">1. สถานที่ทดสอบ</label>
+                    <select id="filterQ1" onchange="onFilterControlChange('q1', this.value)"><option value="">ทั้งหมด</option></select>
+                </div>
+                <div class="filter-item">
+                    <label for="filterQ2">2. เพศ</label>
+                    <select id="filterQ2" onchange="onFilterControlChange('q2', this.value)"><option value="">ทั้งหมด</option></select>
+                </div>
+                <div class="filter-item">
+                    <label for="filterQ3">3. ช่วงอายุ</label>
+                    <select id="filterQ3" onchange="onFilterControlChange('q3', this.value)"><option value="">ทั้งหมด</option></select>
+                </div>
+                <div class="filter-item">
+                    <label for="filterQ4">4. เครื่องดื่มที่นิยม</label>
+                    <select id="filterQ4" onchange="onFilterControlChange('q4', this.value)"><option value="">ทั้งหมด</option></select>
+                </div>
+                <div class="filter-item">
+                    <label for="filterQ5">5. ความถี่ในการดื่ม</label>
+                    <select id="filterQ5" onchange="onFilterControlChange('q5', this.value)"><option value="">ทั้งหมด</option></select>
+                </div>
+                <div class="filter-item">
+                    <label for="filterQ7">7. ความใกล้เคียง</label>
+                    <select id="filterQ7" onchange="onFilterControlChange('q7', this.value)"><option value="">ทั้งหมด</option></select>
+                </div>
+                <div class="filter-item">
+                    <label for="filterDateFrom">ตั้งแต่วันที่</label>
+                    <input type="date" id="filterDateFrom" onchange="onFilterControlChange('dateFrom', this.value)">
+                </div>
+                <div class="filter-item">
+                    <label for="filterDateTo">ถึงวันที่</label>
+                    <input type="date" id="filterDateTo" onchange="onFilterControlChange('dateTo', this.value)">
+                </div>
+                <div class="filter-item filter-actions">
+                    <button type="button" class="btn-clear-filter" id="btnClearFilters" onclick="clearAllFilters()">ล้างตัวกรอง</button>
                 </div>
             </div>
 
@@ -1224,22 +1450,27 @@
 
                 <div class="charts-symmetrical-grid reveal active">
                     <div class="chart-box">
-                        <div class="chart-title">1. สถานที่ทดสอบ <small style="color:#999; font-weight:normal;">(คลิกเพื่อกรอง)</small></div>
+                        <div class="chart-title">1. สถานที่ทดสอบ <small
+                                style="color:#999; font-weight:normal;">(คลิกเพื่อกรอง)</small></div>
                         <div class="chart-wrapper"><canvas id="chartQ1"></canvas></div>
                     </div>
 
                     <div class="chart-box">
-                        <div class="chart-title">2. เพศ <small style="color:#999; font-weight:normal;">(คลิกเพื่อกรอง)</small></div>
+                        <div class="chart-title">2. เพศ <small
+                                style="color:#999; font-weight:normal;">(คลิกเพื่อกรอง)</small></div>
                         <div class="chart-wrapper"><canvas id="chartQ2"></canvas></div>
                     </div>
 
                     <div class="chart-box">
-                        <div class="chart-title">3. ช่วงอายุ <small style="color:#999; font-weight:normal;">(คลิกเพื่อกรอง)</small></div>
+                        <div class="chart-title">3. ช่วงอายุ <small
+                                style="color:#999; font-weight:normal;">(คลิกเพื่อกรอง)</small></div>
                         <div class="chart-wrapper"><canvas id="chartQ3"></canvas></div>
                     </div>
 
                     <div class="chart-box">
-                        <div class="chart-title">4. สินค้ายอดนิยม (Top 5) <span class="chart-highlight">จำนวน (คน) | %</span></div>
+                        <div class="chart-title">4. สินค้ายอดนิยม (Top 5) <small
+                                style="color:#999; font-weight:normal;">(คลิกเพื่อกรอง)</small> <span
+                                class="chart-highlight">จำนวน (คน) | %</span></div>
                         <div style="width:100%; flex:1; display:flex; flex-direction:column; justify-content:center;">
                             <table class="top-table" id="topProductTableWrap">
                                 <thead>
@@ -1255,22 +1486,27 @@
                     </div>
 
                     <div class="chart-box">
-                        <div class="chart-title">5. ความถี่ในการดื่ม <small style="color:#999; font-weight:normal;">(คลิกเพื่อกรอง)</small></div>
+                        <div class="chart-title">5. ความถี่ในการดื่ม <small
+                                style="color:#999; font-weight:normal;">(คลิกเพื่อกรอง)</small></div>
                         <div class="chart-wrapper"><canvas id="chartQ5"></canvas></div>
                     </div>
 
                     <div class="chart-box">
-                        <div class="chart-title">7. ความใกล้เคียงรสชาติ <small style="color:#999; font-weight:normal;">(คลิกเพื่อกรอง)</small></div>
+                        <div class="chart-title">7. ความใกล้เคียงรสชาติ <small
+                                style="color:#999; font-weight:normal;">(คลิกเพื่อกรอง)</small></div>
                         <div class="chart-wrapper"><canvas id="chartQ7"></canvas></div>
                     </div>
 
                     <div class="chart-box chart-box-tall">
-                        <div class="chart-title">6.1 ผลทดสอบ (ภาพรวม) <small style="color:#999; font-weight:normal;">(คลิกแท่งกราฟเพื่อกรอง)</small></div>
+                        <div class="chart-title">6.1 ผลทดสอบ (ภาพรวม) <small
+                                style="color:#999; font-weight:normal;">(คลิกแท่งกราฟเพื่อกรอง)</small></div>
                         <div class="chart-wrapper"><canvas id="chartQ6"></canvas></div>
                     </div>
 
-                    <div class="chart-box chart-box-tall" style="border: 2px solid var(--gold-primary); background: #fffcf0;">
-                        <div class="chart-title">6.2 ผลทดสอบ (เฉพาะกลุ่ม BLEND285) <span class="chart-highlight">Cross-Filter</span></div>
+                    <div class="chart-box chart-box-tall"
+                        style="border: 2px solid var(--gold-primary); background: #fffcf0;">
+                        <div class="chart-title">6.2 ผลทดสอบ (เฉพาะกลุ่ม BLEND285) <span
+                                class="chart-highlight">Cross-Filter</span></div>
                         <div class="chart-wrapper"><canvas id="chartQ6_Filtered"></canvas></div>
                     </div>
                 </div>
@@ -1305,7 +1541,8 @@
                             </thead>
                             <tbody id="respondentTableBody">
                                 <tr>
-                                    <td colspan="13" class="text-center" style="padding: 20px; color: #999;">กำลังโหลดข้อมูล...</td>
+                                    <td colspan="13" class="text-center" style="padding: 20px; color: #999;">
+                                        กำลังโหลดข้อมูล...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1313,7 +1550,8 @@
                 </div>
             </div>
 
-            <button type="button" class="btn-gold no-print" style="background:#888; margin-top:25px; box-shadow:none;" onclick="goHome()">กลับหน้าแรก</button>
+            <button type="button" class="btn-gold no-print" style="background:#888; margin-top:25px; box-shadow:none;"
+                onclick="goHome()">กลับหน้าแรก</button>
         </div>
 
     </div>
@@ -1336,6 +1574,7 @@
         const PENDING_ROWS_KEY = 'sensory_2026_direct_pending_rows';
         const ACTIVE_SESSION_KEY = 'sensory_2026_active_session_role';
         const ACTIVE_AUTH_PAYLOAD_KEY = 'sensory_2026_active_auth_payload';
+        const ADMIN_SESSION_CACHE_KEY = 'sensory_2026_admin_session';
         const FORM_DRAFT_KEY = 'sensory_2026_form_draft';
         const DEVICE_UID_KEY = 'sensory_2026_device_uid';
         const SUBMITTED_DATE_KEY = 'sensory_2026_submitted_date';
@@ -1343,6 +1582,8 @@
         const SAVED_API_URL_KEY = 'sensory_2026_custom_api_url';
         const PENDING_TTL_MS = 10 * 60 * 1000;
         const AUTO_REFRESH_INTERVAL_MS = 5000;
+        const CHART_COLORS = ['#D4AF37', '#B8860B', '#E6C670', '#8a6d3b', '#c9a24b', '#a67c52', '#d9c27e', '#9e8c6c'];
+        const FILTER_LABELS = { q1: 'สถานที่', q2: 'เพศ', q3: 'ช่วงอายุ', q4: 'เครื่องดื่ม', q5: 'ความถี่', q6: 'ผลทดสอบ', q7: 'ความใกล้เคียง', dateFrom: 'ตั้งแต่', dateTo: 'ถึง' };
 
         let rawDashboardData = [];
         let lastFilteredData = [];
@@ -1354,6 +1595,9 @@
         let lastDataSignature = '';
         let isSubmittingForm = false;
         let isRequestingOtp = false;
+        let isCheckingLogin = false;
+        let isExportingA4 = false;
+        let datasetPreferMonthFirst = false;
         let adminSessionCache = { passcode: '', eventGateKey: '', requireGateKey: false };
 
         let sensoryChannel = null;
@@ -1366,7 +1610,7 @@
                     }
                 };
             }
-        } catch (e) {}
+        } catch (e) { }
 
         window.addEventListener('storage', (e) => {
             if (e.key === PENDING_ROWS_KEY || e.key === CACHE_ROWS_KEY) {
@@ -1390,8 +1634,8 @@
 
         function getEffectiveApiUrl() {
             const defaultUrl = AUTH_API_URL.trim();
-            try { localStorage.setItem(SAVED_API_URL_KEY, defaultUrl); } catch (e) {}
-            try { sessionStorage.setItem(SAVED_API_URL_KEY, defaultUrl); } catch (e) {}
+            try { localStorage.setItem(SAVED_API_URL_KEY, defaultUrl); } catch (e) { }
+            try { sessionStorage.setItem(SAVED_API_URL_KEY, defaultUrl); } catch (e) { }
             return defaultUrl;
         }
 
@@ -1407,8 +1651,8 @@
                     const rand = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 12));
                     uid = rand + '::' + btoa(unescape(encodeURIComponent(fp))).slice(0, 16);
                 }
-                try { localStorage.setItem(DEVICE_UID_KEY, uid); } catch (e) {}
-                try { sessionStorage.setItem(DEVICE_UID_KEY, uid); } catch (e) {}
+                try { localStorage.setItem(DEVICE_UID_KEY, uid); } catch (e) { }
+                try { sessionStorage.setItem(DEVICE_UID_KEY, uid); } catch (e) { }
                 return uid;
             } catch (e) {
                 return 'fallback_' + btoa(unescape(encodeURIComponent(fp))).slice(0, 20);
@@ -1423,8 +1667,18 @@
                     sessionStorage.setItem(EVENT_GATE_STORAGE_KEY, k.trim());
                     localStorage.setItem(EVENT_GATE_STORAGE_KEY, k.trim());
                 }
-            } catch (e) {}
+            } catch (e) { }
             getEffectiveApiUrl();
+        }
+
+        let logoTaps = 0, logoTapTimer;
+        function logoTap() {
+            clearTimeout(logoTapTimer);
+            logoTapTimer = setTimeout(() => { logoTaps = 0; }, 2000); // 5 taps ต้องติดกัน ห่างไม่เกิน 2 วิ
+            if (++logoTaps >= 5) {
+                logoTaps = 0;
+                document.getElementById('adminLinkWrap').classList.remove('hidden');
+            }
         }
 
         function getStoredGateKey() {
@@ -1432,8 +1686,32 @@
         }
 
         function saveSession(role) {
-            try { localStorage.setItem(ACTIVE_SESSION_KEY, role); } catch (e) {}
-            try { sessionStorage.setItem(ACTIVE_SESSION_KEY, role); } catch (e) {}
+            if (role === 'ADMIN') {
+                try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) { }
+                try { sessionStorage.setItem(ACTIVE_SESSION_KEY, role); } catch (e) { }
+            } else {
+                try { localStorage.setItem(ACTIVE_SESSION_KEY, role); } catch (e) { }
+                try { sessionStorage.setItem(ACTIVE_SESSION_KEY, role); } catch (e) { }
+            }
+        }
+
+        function saveAdminSessionCache() {
+            try { sessionStorage.setItem(ADMIN_SESSION_CACHE_KEY, JSON.stringify(adminSessionCache)); } catch (e) { }
+        }
+
+        function restoreAdminSessionCache() {
+            try {
+                const raw = sessionStorage.getItem(ADMIN_SESSION_CACHE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object' && parsed.passcode) {
+                    adminSessionCache = {
+                        passcode: String(parsed.passcode || ''),
+                        eventGateKey: String(parsed.eventGateKey || ''),
+                        requireGateKey: Boolean(parsed.requireGateKey)
+                    };
+                }
+            } catch (e) { }
         }
 
         function getSavedSession() {
@@ -1441,16 +1719,18 @@
         }
 
         function clearSavedSession() {
-            try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
-            try { sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
-            try { sessionStorage.removeItem(ACTIVE_AUTH_PAYLOAD_KEY); } catch (e) {}
-            try { localStorage.removeItem(ACTIVE_AUTH_PAYLOAD_KEY); } catch (e) {}
+            try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) { }
+            try { sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) { }
+            try { sessionStorage.removeItem(ACTIVE_AUTH_PAYLOAD_KEY); } catch (e) { }
+            try { localStorage.removeItem(ACTIVE_AUTH_PAYLOAD_KEY); } catch (e) { }
+            try { sessionStorage.removeItem(ADMIN_SESSION_CACHE_KEY); } catch (e) { }
+            adminSessionCache = { passcode: '', eventGateKey: '', requireGateKey: false };
         }
 
         function saveTesterAuthPayload(phone, token) {
             const payload = JSON.stringify({ phone, token, dateKey: getTodayDateKey() });
-            try { sessionStorage.setItem(ACTIVE_AUTH_PAYLOAD_KEY, payload); } catch (e) {}
-            try { localStorage.setItem(ACTIVE_AUTH_PAYLOAD_KEY, payload); } catch (e) {}
+            try { sessionStorage.setItem(ACTIVE_AUTH_PAYLOAD_KEY, payload); } catch (e) { }
+            try { localStorage.setItem(ACTIVE_AUTH_PAYLOAD_KEY, payload); } catch (e) { }
         }
 
         function getTesterAuthPayload() {
@@ -1467,15 +1747,15 @@
             try {
                 if (localStorage.getItem(SUBMITTED_DATE_KEY) === today || sessionStorage.getItem(SUBMITTED_DATE_KEY) === today) return true;
                 if (document.cookie && document.cookie.split(';').some(c => c.trim() === `${SUBMITTED_DATE_KEY}=${today}`)) return true;
-            } catch (e) {}
+            } catch (e) { }
             return false;
         }
 
         function markDeviceSubmitted() {
             const today = getTodayDateKey();
-            try { localStorage.setItem(SUBMITTED_DATE_KEY, today); } catch (e) {}
-            try { sessionStorage.setItem(SUBMITTED_DATE_KEY, today); } catch (e) {}
-            try { document.cookie = `${SUBMITTED_DATE_KEY}=${today}; max-age=86400; path=/; SameSite=Lax`; } catch (e) {}
+            try { localStorage.setItem(SUBMITTED_DATE_KEY, today); } catch (e) { }
+            try { sessionStorage.setItem(SUBMITTED_DATE_KEY, today); } catch (e) { }
+            try { document.cookie = `${SUBMITTED_DATE_KEY}=${today}; max-age=86400; path=/; SameSite=Lax`; } catch (e) { }
         }
 
         async function callAuthApi(payload) {
@@ -1549,6 +1829,7 @@
         }
 
         async function checkLogin() {
+            if (isCheckingLogin) return;
             if (hasDeviceSubmitted()) {
                 document.getElementById('passcode').value = '';
                 Swal.fire({ icon: 'warning', title: 'วันนี้เครื่องนี้ได้ทำแบบสอบถามไปแล้ว', text: 'ไม่สามารถทำแบบทดสอบซ้ำภายในวันเดียวกันได้', confirmButtonColor: '#D4AF37' });
@@ -1560,6 +1841,7 @@
             if (!/^0[689]\d{8}$/.test(phone)) { Swal.fire('กรุณากรอกเบอร์มือถือ', 'กรุณากรอกเบอร์โทรศัพท์มือถือ 10 หลักในช่องที่ 1 ก่อน', 'warning'); return; }
             if (code.length !== 6) { Swal.fire('รหัสผ่านไม่ครบ', 'กรุณากรอกรหัสผ่าน 6 หลักที่ได้รับจากการลงทะเบียนเบอร์มือถือ', 'warning'); return; }
 
+            isCheckingLogin = true;
             Swal.fire({ title: 'กำลังตรวจสอบรหัสผ่าน...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
             try {
                 const res = await callAuthApi({ action: 'verify_otp', phone: phone, token: code, deviceId: getOrCreateDeviceId(), gateKey: getStoredGateKey() });
@@ -1574,6 +1856,8 @@
             } catch (err) {
                 Swal.close();
                 Swal.fire('การเชื่อมต่อขัดข้อง', 'กรุณาตรวจสอบสัญญาณอินเทอร์เน็ตแล้วลองอีกครั้ง', 'error');
+            } finally {
+                isCheckingLogin = false;
             }
         }
 
@@ -1596,6 +1880,7 @@
                 Swal.close();
                 if (res.ok) {
                     adminSessionCache = { passcode: adminCode.trim(), eventGateKey: res.eventGateKey || '', requireGateKey: Boolean(res.requireGateKey) };
+                    saveAdminSessionCache();
                     saveSession('ADMIN');
                     openDashboardView();
                 } else {
@@ -1635,28 +1920,42 @@
                         new QRCode(qrContainer, { text: targetUrl, width: 220, height: 220, colorDark: '#1a1a1a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
                     }
                 }
-            }).then((res) => { if (res.isConfirmed) printQrPosterWindow(targetUrl); });
+            }).then((res) => { if (res.isConfirmed) printQrPosterWindow(buildParticipantScanUrl()); });
         }
 
         async function toggleEventGateMode(enabled) {
+            const chk = document.getElementById('chkRequireGate');
+            const confirmBtn = Swal.getConfirmButton();
             if (!adminSessionCache.passcode) {
+                if (chk) chk.checked = !enabled;
                 Swal.fire('เซสชันหมดอายุ', 'กรุณาเข้าสู่ระบบผู้ดูแลใหม่อีกครั้งเพื่อเปลี่ยนการตั้งค่านี้', 'info');
                 return;
             }
+            if (chk) chk.disabled = true;
+            if (confirmBtn) confirmBtn.disabled = true;
             try {
                 const res = await callAuthApi({ action: 'update_gate_config', passcode: adminSessionCache.passcode, requireGateKey: enabled, regenerateKey: false });
-                if (res.ok) {
+                if (res && res.ok) {
                     adminSessionCache.eventGateKey = res.eventGateKey;
-                    adminSessionCache.requireGateKey = res.requireGateKey;
+                    adminSessionCache.requireGateKey = Boolean(res.requireGateKey);
+                    saveAdminSessionCache();
                     openQrPosterModal();
+                } else {
+                    if (chk) { chk.checked = !enabled; chk.disabled = false; }
+                    if (confirmBtn) confirmBtn.disabled = false;
+                    Swal.fire('Error', (res && res.message) || 'ไม่สามารถอัปเดตการตั้งค่าป้าย QR ได้', 'error');
                 }
-            } catch (e) { Swal.fire('Error', 'ไม่สามารถอัปเดตการตั้งค่าป้าย QR ได้', 'error'); }
+            } catch (e) {
+                if (chk) { chk.checked = !enabled; chk.disabled = false; }
+                if (confirmBtn) confirmBtn.disabled = false;
+                Swal.fire('Error', 'ไม่สามารถอัปเดตการตั้งค่าป้าย QR ได้', 'error');
+            }
         }
 
         function printQrPosterWindow(targetUrl) {
             const win = window.open('', '_blank');
             if (!win) { Swal.fire('ถูกบล็อกป๊อปอัป', 'กรุณาอนุญาต Pop-up เพื่อพิมพ์ป้าย QR Code', 'warning'); return; }
-            win.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ป้ายสแกนเข้าทำแบบทดสอบ BLEND285 Sensory Test</title><link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><style>@page{size:A4 portrait;margin:15mm;}body{font-family:'Prompt',sans-serif;display:flex;align-items:center;justify-content:center;min-height:92vh;margin:0;background:#fff;}.poster{border:5px solid #D4AF37;border-radius:28px;padding:48px 40px;text-align:center;width:100%;max-width:650px;box-sizing:border-box;}.brand{font-size:3.2rem;font-weight:700;color:#8a6d3b;letter-spacing:3px;margin-bottom:6px;}.sub{font-size:1.45rem;font-weight:600;color:#333;margin-bottom:30px;}#qrBox{display:inline-block;padding:22px;border:2px solid #e5cf8e;border-radius:20px;background:#fff;margin-bottom:30px;}.steps{text-align:left;background:#fffdf5;border:1.5px solid #e6d296;border-radius:18px;padding:24px 30px;font-size:1.15rem;line-height:1.9;color:#333;}.note{margin-top:22px;font-size:0.9rem;color:#777;}</style></head><body><div class="poster"><div class="brand">BLEND285</div><div class="sub">แบบสอบถามการทดสอบสุรา (Sensory Test)</div><div id="qrBox"></div><div class="steps"><b>ขั้นตอนการเข้าร่วมทดสอบ (ทำในมือถือเครื่องเดียว):</b><br>1️⃣ สแกน QR Code ด้านบนด้วยกล้องมือถือ หรือแอป LINE<br>2️⃣ กรอก <b>เบอร์โทรศัพท์มือถือ</b> แล้วกดปุ่มรับรหัสผ่าน 6 หลัก<br>3️⃣ นำรหัสที่แสดงบนหน้าจอกรอกเข้าสู่แบบสอบถามทันที</div><div class="note">*สงวนสิทธิ์ผู้เข้าร่วม 1 เบอร์ / 1 เครื่อง ต่อ 1 ครั้งภายในวันจัดงาน</div></div><script>window.onload=function(){new QRCode(document.getElementById('qrBox'),{text:${JSON.stringify(targetUrl)},width:300,height:300,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});setTimeout(function(){window.print();},600);};<\/script></body></html>`);
+            win.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ป้ายสแกนเข้าทำแบบทดสอบ BLEND285 Sensory Test</title><link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><style>@page{size:A4 portrait;margin:15mm;}body{font-family:'Prompt',sans-serif;display:flex;align-items:center;justify-content:center;min-height:92vh;margin:0;background:#fff;}.poster{border:5px solid #D4AF37;border-radius:28px;padding:48px 40px;text-align:center;width:100%;max-width:650px;box-sizing:border-box;}.brand{font-size:3.2rem;font-weight:700;color:#8a6d3b;letter-spacing:3px;margin-bottom:6px;}.sub{font-size:1.45rem;font-weight:600;color:#333;margin-bottom:30px;}#qrBox{display:inline-block;padding:22px;border:2px solid #e5cf8e;border-radius:20px;background:#fff;margin-bottom:30px;}.steps{text-align:left;background:#fffdf5;border:1.5px solid #e6d296;border-radius:18px;padding:24px 30px;font-size:1.15rem;line-height:1.9;color:#333;}.note{margin-top:22px;font-size:0.9rem;color:#777;}</style></head><body><div class="poster"><div class="brand">BLEND285</div><div class="sub">แบบสอบถามการทดสอบสุรา (Sensory Test)</div><div id="qrBox"></div><div class="steps"><b>ขั้นตอนการเข้าร่วมทดสอบ (ทำในมือถือเครื่องเดียว):</b><br>1️⃣ สแกน QR Code ด้านบนด้วยกล้องมือถือ หรือแอป LINE<br>2️⃣ กรอก <b>เบอร์โทรศัพท์มือถือ</b> แล้วกดปุ่มรับรหัสผ่าน 6 หลัก<br>3️⃣ นำรหัสที่แสดงบนหน้าจอกรอกเข้าสู่แบบสอบถามทันที</div><div class="note">*สงวนสิทธิ์ผู้เข้าร่วม 1 เบอร์ / 1 เครื่อง ต่อ 1 ครั้งภายในวันจัดงาน</div></div><script>window.onload=function(){new QRCode(document.getElementById('qrBox'),{text:${JSON.stringify(targetUrl).replace(/</g, '\\u003c')},width:300,height:300,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});setTimeout(function(){window.print();},600);};<\/script></body></html>`);
             win.document.close();
         }
 
@@ -1696,6 +1995,9 @@
         function goHome() {
             stopDashboardAutoRefresh();
             clearSavedSession();
+            logoTaps = 0;
+            const adminWrap = document.getElementById('adminLinkWrap');
+            if (adminWrap) adminWrap.classList.add('hidden');
             const passEl = document.getElementById('passcode');
             if (passEl) passEl.value = '';
             const bannerEl = document.getElementById('otpDisplayBanner');
@@ -1735,7 +2037,7 @@
                     q8: document.getElementById('q8').value || ''
                 };
                 localStorage.setItem(FORM_DRAFT_KEY, JSON.stringify(draft));
-            } catch (e) {}
+            } catch (e) { }
         }
 
         function restoreFormDraft() {
@@ -1744,8 +2046,13 @@
                 if (!raw) return;
                 const draft = JSON.parse(raw);
                 if (!draft || typeof draft !== 'object') return;
-                if (draft.q1) { const el = document.querySelector(`input[name="q1"][value="${draft.q1}"]`); if (el) el.checked = true; }
-                if (draft.q2) { const el = document.querySelector(`input[name="q2"][value="${draft.q2}"]`); if (el) el.checked = true; }
+                const checkRadioByValue = (name, val) => {
+                    if (!val) return;
+                    const el = Array.from(document.querySelectorAll(`input[name="${name}"]`)).find(r => r.value === val);
+                    if (el) el.checked = true;
+                };
+                checkRadioByValue('q1', draft.q1);
+                checkRadioByValue('q2', draft.q2);
                 if (draft.q3) document.getElementById('q3').value = draft.q3;
                 if (Array.isArray(draft.q4)) {
                     document.querySelectorAll('input[name="q4"]').forEach(chk => { chk.checked = draft.q4.includes(chk.value); });
@@ -1757,15 +2064,15 @@
                     otherTxt.value = otherChk.checked ? (draft.q4_other_txt || '') : '';
                 }
                 if (draft.q5) document.getElementById('q5').value = draft.q5;
-                if (draft.q6_r1) { const el = document.querySelector(`input[name="q6_r1"][value="${draft.q6_r1}"]`); if (el) el.checked = true; }
-                if (draft.q6_r2) { const el = document.querySelector(`input[name="q6_r2"][value="${draft.q6_r2}"]`); if (el) el.checked = true; }
-                if (draft.q6_r3) { const el = document.querySelector(`input[name="q6_r3"][value="${draft.q6_r3}"]`); if (el) el.checked = true; }
+                checkRadioByValue('q6_r1', draft.q6_r1);
+                checkRadioByValue('q6_r2', draft.q6_r2);
+                checkRadioByValue('q6_r3', draft.q6_r3);
                 if (draft.q7) document.getElementById('q7').value = draft.q7;
                 if (draft.q8 !== undefined) document.getElementById('q8').value = draft.q8;
-            } catch (e) {}
+            } catch (e) { }
         }
 
-        function clearFormDraft() { try { localStorage.removeItem(FORM_DRAFT_KEY); } catch (e) {} }
+        function clearFormDraft() { try { localStorage.removeItem(FORM_DRAFT_KEY); } catch (e) { } }
 
         function resetSurveyFormUI() {
             const form = document.getElementById('surveyForm');
@@ -1783,6 +2090,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             captureUrlParams();
             getOrCreateDeviceId();
+            restoreAdminSessionCache();
             const surveyForm = document.getElementById('surveyForm');
             if (surveyForm) {
                 surveyForm.addEventListener('change', saveFormDraft);
@@ -1790,7 +2098,8 @@
             }
             const savedSession = getSavedSession();
             if (savedSession === 'TESTER' && getTesterAuthPayload()) openSurveyView();
-            else if (savedSession === 'ADMIN') openDashboardView();
+            else if (savedSession === 'ADMIN' && adminSessionCache.passcode) openDashboardView();
+            else if (savedSession === 'ADMIN') clearSavedSession();
         });
 
         document.getElementById('q4_other_chk').addEventListener('change', function () {
@@ -1839,9 +2148,15 @@
             q4Checked.forEach(el => { if (el.value !== 'อื่นๆ') hasValidQ4 = true; });
             if (q4Checked.length === 0) {
                 missing.push('4. เครื่องดื่ม'); highlight('grp_q4'); if (!firstMissingEl) firstMissingEl = 'grp_q4';
-            } else if (!hasValidQ4 && q4Checked.length > 0) {
-                Swal.fire({ icon: 'warning', title: 'กรุณาเลือกยี่ห้อเพิ่มเติม', text: 'เลือกเครื่องดื่มหลักอย่างน้อย 1 รายการ', confirmButtonColor: '#D4AF37' });
-                return;
+            } else {
+                const otherChk = document.getElementById('q4_other_chk');
+                const otherTxt = document.getElementById('q4_other_txt');
+                if (otherChk && otherChk.checked && otherTxt && !otherTxt.value.trim()) {
+                    missing.push('4. เครื่องดื่ม (กรุณาระบุยี่ห้อในช่อง อื่นๆ)'); highlight('grp_q4'); if (!firstMissingEl) firstMissingEl = 'grp_q4';
+                }
+                if (!hasValidQ4) {
+                    missing.push('4. เครื่องดื่ม (กรุณาเลือกเครื่องดื่มหลักอย่างน้อย 1 รายการ)'); highlight('grp_q4'); if (!firstMissingEl) firstMissingEl = 'grp_q4';
+                }
             }
 
             if (!document.getElementById('q5').value) { missing.push('5. ความถี่'); highlight('grp_q5'); if (!firstMissingEl) firstMissingEl = 'grp_q5'; }
@@ -1849,6 +2164,7 @@
             const r2 = document.querySelector('input[name="q6_r2"]:checked');
             const r3 = document.querySelector('input[name="q6_r3"]:checked');
             if (!r1 || !r2 || !r3) { missing.push('6. ผลทดสอบ (เลือกให้ครบ)'); highlight('grp_q6'); if (!firstMissingEl) firstMissingEl = 'grp_q6'; }
+            else if (new Set([r1.value, r2.value, r3.value]).size < 3) { missing.push('6. ผลทดสอบ (ห้ามเลือกหมายเลขซ้ำกัน)'); highlight('grp_q6'); if (!firstMissingEl) firstMissingEl = 'grp_q6'; }
             if (!document.getElementById('q7').value) { missing.push('7. ความใกล้เคียง'); highlight('grp_q7'); if (!firstMissingEl) firstMissingEl = 'grp_q7'; }
 
             if (missing.length > 0) {
@@ -1918,10 +2234,10 @@
                             return;
                         }
 
-                        try { localStorage.setItem('submission_timestamp', Date.now().toString()); } catch (e) {}
+                        try { localStorage.setItem('submission_timestamp', Date.now().toString()); } catch (e) { }
                         markDeviceSubmitted();
                         savePendingRow(pendingRow);
-                        if (sensoryChannel) { try { sensoryChannel.postMessage({ type: 'NEW_SUBMISSION', ts: Date.now() }); } catch (e) {} }
+                        if (sensoryChannel) { try { sensoryChannel.postMessage({ type: 'NEW_SUBMISSION', ts: Date.now() }); } catch (e) { } }
 
                         resetSurveyFormUI();
                         goHome();
@@ -1943,7 +2259,7 @@
                 const list = JSON.parse(localStorage.getItem(PENDING_ROWS_KEY) || '[]').filter(item => item && item._localTs && (now - item._localTs <= PENDING_TTL_MS));
                 list.push(row);
                 localStorage.setItem(PENDING_ROWS_KEY, JSON.stringify(list));
-            } catch (e) {}
+            } catch (e) { }
         }
 
         function extractRowFields(row) {
@@ -1981,10 +2297,72 @@
             return Boolean(f.place || f.gender || f.r1);
         }
 
+        function detectDatasetDateOrder(rows) {
+            if (!Array.isArray(rows)) return false;
+            let sawPart1Gt12 = false;
+            let sawPart2Gt12 = false;
+            for (let i = 0; i < rows.length; i++) {
+                const f = extractRowFields(rows[i]);
+                if (!f.timestamp) continue;
+                const m = String(f.timestamp).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+                if (!m) continue;
+                const p1 = parseInt(m[1], 10);
+                const p2 = parseInt(m[2], 10);
+                if (p1 > 12) sawPart1Gt12 = true;
+                if (p2 > 12) sawPart2Gt12 = true;
+            }
+            return sawPart2Gt12 && !sawPart1Gt12;
+        }
+
+        function parseRowDate(str, preferMonthFirst = false) {
+            if (!str) return null;
+            const s = String(str).trim();
+            const isoMatch = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+            if (isoMatch) {
+                let y = parseInt(isoMatch[1], 10);
+                if (y > 2400) y -= 543;
+                const mo = parseInt(isoMatch[2], 10);
+                const da = parseInt(isoMatch[3], 10);
+                const hh = parseInt(isoMatch[4] || '0', 10);
+                const mm = parseInt(isoMatch[5] || '0', 10);
+                const ss = parseInt(isoMatch[6] || '0', 10);
+                const d = new Date(y, mo - 1, da, hh, mm, ss);
+                return (d.getFullYear() === y && d.getMonth() === mo - 1 && d.getDate() === da) ? d : null;
+            }
+            const slashMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\s,]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+            if (slashMatch) {
+                const a = parseInt(slashMatch[1], 10);
+                const b = parseInt(slashMatch[2], 10);
+                let y = parseInt(slashMatch[3], 10);
+                const isBE = y > 2400;
+                if (isBE) y -= 543;
+                let da, mo;
+                if (a > 12) { da = a; mo = b; }
+                else if (b > 12) { mo = a; da = b; }
+                else if (!isBE && preferMonthFirst) { mo = a; da = b; }
+                else { da = a; mo = b; }
+                const hh = parseInt(slashMatch[4] || '0', 10);
+                const mm = parseInt(slashMatch[5] || '0', 10);
+                const ss = parseInt(slashMatch[6] || '0', 10);
+                const d = new Date(y, mo - 1, da, hh, mm, ss);
+                return (d.getFullYear() === y && d.getMonth() === mo - 1 && d.getDate() === da) ? d : null;
+            }
+            const fallback = new Date(s);
+            return Number.isNaN(fallback.getTime()) ? null : fallback;
+        }
+
+        function toLocalDateKey(date) {
+            if (!date || Number.isNaN(date.getTime())) return '';
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
         function getRowSignature(row) {
             const f = extractRowFields(row);
             const drinksNorm = f.drinks.split(',').map(s => s.trim()).filter(Boolean).sort().join('|');
-            return JSON.stringify([f.place, f.gender, f.age, drinksNorm, f.freq, f.r1, f.r2, f.r3, f.similar, f.comment]);
+            return JSON.stringify([f.phone, f.place, f.gender, f.age, drinksNorm, f.freq, f.r1, f.r2, f.r3, f.similar, f.comment]);
         }
 
         function computeDatasetSignature(rows) {
@@ -2003,9 +2381,11 @@
             } catch (e) { return remoteRows; }
             if (pending.length === 0) return remoteRows;
 
+            const preferMF = detectDatasetDateOrder(remoteRows);
             const remoteMeta = remoteRows.map(r => {
                 const f = extractRowFields(r);
-                const parsedTs = f.timestamp ? Date.parse(f.timestamp) : NaN;
+                const parsedDate = parseRowDate(f.timestamp, preferMF);
+                const parsedTs = parsedDate ? parsedDate.getTime() : NaN;
                 return { sig: getRowSignature(r), ts: parsedTs, used: false };
             });
 
@@ -2017,7 +2397,7 @@
                 else remainingPending.push(p);
             });
 
-            try { localStorage.setItem(PENDING_ROWS_KEY, JSON.stringify(remainingPending)); } catch (e) {}
+            try { localStorage.setItem(PENDING_ROWS_KEY, JSON.stringify(remainingPending)); } catch (e) { }
             return remoteRows.concat(remainingPending);
         }
 
@@ -2036,8 +2416,16 @@
         async function fetchRemoteResponseRows() {
             const apiUrl = getEffectiveApiUrl();
             if (apiUrl) {
-                const res = await callAuthApi({ action: 'get_dashboard_data' });
-                if (res && res.ok && Array.isArray(res.rows)) return res.rows.filter(isValidResponseRow);
+                const res = await callAuthApi({ action: 'get_dashboard_data', passcode: adminSessionCache.passcode });
+                if (res && res.authError) {
+                    throw Object.assign(new Error(res.message || 'Unauthorized'), { isAuthError: true });
+                }
+                if (res && res.ok && Array.isArray(res.rows)) {
+                    if (typeof res.eventGateKey === 'string') adminSessionCache.eventGateKey = res.eventGateKey;
+                    if (typeof res.requireGateKey === 'boolean') adminSessionCache.requireGateKey = res.requireGateKey;
+                    saveAdminSessionCache();
+                    return res.rows.filter(isValidResponseRow);
+                }
             }
             const bustUrl = RAW_CSV_URL + '&t=' + Date.now();
             const resp = await fetchWithTimeout(bustUrl, { cache: 'no-store' }, 10000);
@@ -2059,13 +2447,13 @@
         }
 
         async function loadDashboardData(silent = false, forceRender = false) {
-            if (isDashboardLoading && silent) return;
+            if (isDashboardLoading || isExportingA4) return;
             isDashboardLoading = true;
             if (!silent) Swal.fire({ title: 'กำลังประมวลผลข้อมูล', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
             try {
                 const remoteRows = await fetchRemoteResponseRows();
-                try { localStorage.setItem(CACHE_ROWS_KEY, JSON.stringify(remoteRows)); } catch (e) {}
+                try { localStorage.setItem(CACHE_ROWS_KEY, JSON.stringify(remoteRows)); } catch (e) { }
                 const mergedRows = mergePendingRows(remoteRows);
                 const newSig = computeDatasetSignature(mergedRows);
 
@@ -2073,15 +2461,23 @@
                 if (forceRender || !silent || newSig !== lastDataSignature) {
                     rawDashboardData = mergedRows;
                     lastDataSignature = newSig;
+                    datasetPreferMonthFirst = detectDatasetDateOrder(rawDashboardData);
                     updateLastUpdatedLabel('');
+                    populateFilterOptions(rawDashboardData);
                     updateDashboardState();
                 }
                 if (!silent && rawDashboardData.length === 0) {
                     Swal.fire('Info', 'ยังไม่พบข้อมูลผู้ตอบแบบสอบถามในฐานข้อมูล', 'info');
                 }
             } catch (err) {
+                if (err && err.isAuthError) {
+                    if (!silent) Swal.close();
+                    goHome();
+                    Swal.fire('เซสชันหมดอายุ', 'กรุณาเข้าสู่ระบบผู้ดูแลใหม่อีกครั้ง', 'warning');
+                    return;
+                }
                 let cachedRows = [];
-                try { cachedRows = JSON.parse(localStorage.getItem(CACHE_ROWS_KEY) || '[]'); } catch (e) {}
+                try { cachedRows = JSON.parse(localStorage.getItem(CACHE_ROWS_KEY) || '[]'); } catch (e) { }
                 const merged = mergePendingRows(cachedRows);
                 const newSig = computeDatasetSignature(merged);
                 if (!silent) Swal.close();
@@ -2089,17 +2485,103 @@
                     if (forceRender || !silent || newSig !== lastDataSignature) {
                         rawDashboardData = merged;
                         lastDataSignature = newSig;
+                        datasetPreferMonthFirst = detectDatasetDateOrder(rawDashboardData);
                         updateLastUpdatedLabel('- ข้อมูลแคช');
+                        populateFilterOptions(rawDashboardData);
                         updateDashboardState();
                     }
                 } else {
                     rawDashboardData = [];
+                    datasetPreferMonthFirst = false;
+                    populateFilterOptions([]);
                     updateDashboardState();
                     if (!silent) Swal.fire('Error', 'ไม่สามารถดึงข้อมูลจากตารางการตอบกลับได้ กรุณาตรวจสอบว่า Deploy Code.gs เรียบร้อยแล้ว', 'error');
                 }
             } finally {
                 isDashboardLoading = false;
             }
+        }
+
+        function populateFilterOptions(rows) {
+            const sets = { q1: new Set(), q2: new Set(), q3: new Set(), q4: new Set(), q5: new Set(), q7: new Set() };
+            (rows || []).forEach(r => {
+                const f = extractRowFields(r);
+                if (f.place) sets.q1.add(f.place);
+                if (f.gender) sets.q2.add(f.gender);
+                if (f.age) sets.q3.add(f.age);
+                if (f.drinks) f.drinks.split(',').map(s => s.trim()).filter(Boolean).forEach(d => sets.q4.add(d));
+                if (f.freq) sets.q5.add(f.freq);
+                if (f.similar) sets.q7.add(f.similar);
+            });
+            const canonical = {
+                q1: ['อาคารแสงโสม พหลโยธิน', 'โรงงาน สุรากระทิงแดง (1988) จำกัด'],
+                q2: ['ชาย', 'หญิง'],
+                q3: ['23-29', '30-37', '38-45', 'มากกว่า 45'],
+                q4: [],
+                q5: ['ทุกวัน', '2-4วัน/ครั้ง', 'สัปดาห์/ครั้ง', 'นานๆ/ครั้ง'],
+                q7: []
+            };
+            const fillSelect = (elId, key, valSet) => {
+                const sel = document.getElementById(elId);
+                if (!sel) return;
+                const ordered = [];
+                const seen = new Set();
+                (canonical[key] || []).forEach(v => {
+                    if (valSet.has(v) || activeFilters[key] === v) { ordered.push(v); seen.add(v); }
+                });
+                Array.from(valSet).sort().forEach(v => {
+                    if (!seen.has(v)) { ordered.push(v); seen.add(v); }
+                });
+                if (activeFilters[key] && !seen.has(activeFilters[key])) ordered.push(activeFilters[key]);
+                sel.innerHTML = '<option value="">ทั้งหมด</option>';
+                ordered.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v;
+                    opt.textContent = v;
+                    sel.appendChild(opt);
+                });
+            };
+            fillSelect('filterQ1', 'q1', sets.q1);
+            fillSelect('filterQ2', 'q2', sets.q2);
+            fillSelect('filterQ3', 'q3', sets.q3);
+            fillSelect('filterQ4', 'q4', sets.q4);
+            fillSelect('filterQ5', 'q5', sets.q5);
+            fillSelect('filterQ7', 'q7', sets.q7);
+            syncFilterControls();
+        }
+
+        function syncFilterControls() {
+            const map = {
+                q1: 'filterQ1', q2: 'filterQ2', q3: 'filterQ3', q4: 'filterQ4',
+                q5: 'filterQ5', q7: 'filterQ7', dateFrom: 'filterDateFrom', dateTo: 'filterDateTo'
+            };
+            Object.keys(map).forEach(key => {
+                const el = document.getElementById(map[key]);
+                if (el) el.value = activeFilters[key] || '';
+            });
+        }
+
+        function onFilterControlChange(key, value) {
+            activeFilters[key] = value ? value : null;
+            updateDashboardState();
+        }
+
+        function clearAllFilters() {
+            activeFilters = {};
+            syncFilterControls();
+            updateDashboardState();
+        }
+
+        function getActiveFilterItems() {
+            const order = ['q1', 'q2', 'q3', 'q4', 'q5', 'q7', 'q6', 'dateFrom', 'dateTo'];
+            const items = [];
+            order.forEach(key => {
+                const val = activeFilters[key];
+                if (!val) return;
+                const label = FILTER_LABELS[key] || key;
+                items.push({ key, label, value: val, display: `${label}: ${val}` });
+            });
+            return items;
         }
 
         function updateDashboardState() {
@@ -2111,6 +2593,10 @@
                     if (key === 'q1' && f.place !== filterVal) return false;
                     else if (key === 'q2' && f.gender !== filterVal) return false;
                     else if (key === 'q3' && f.age !== filterVal) return false;
+                    else if (key === 'q4') {
+                        const list = f.drinks ? f.drinks.split(',').map(s => s.trim()).filter(Boolean) : [];
+                        if (!list.includes(filterVal)) return false;
+                    }
                     else if (key === 'q5' && f.freq !== filterVal) return false;
                     else if (key === 'q7' && f.similar !== filterVal) return false;
                     else if (key === 'q6') {
@@ -2120,6 +2606,13 @@
                         if (rankLabel === 'ชอบมากที่สุด' && f.r1 !== sampleNum) return false;
                         if (rankLabel === 'ชอบปานกลาง' && f.r2 !== sampleNum) return false;
                         if (rankLabel === 'ชอบน้อยที่สุด' && f.r3 !== sampleNum) return false;
+                    }
+                    else if (key === 'dateFrom' || key === 'dateTo') {
+                        const d = parseRowDate(f.timestamp, datasetPreferMonthFirst);
+                        const dateKey = toLocalDateKey(d);
+                        if (!dateKey) return false;
+                        if (key === 'dateFrom' && dateKey < filterVal) return false;
+                        if (key === 'dateTo' && dateKey > filterVal) return false;
                     }
                 }
                 return true;
@@ -2144,7 +2637,7 @@
                         const item = s.trim();
                         if (!item) return;
                         count(counts.q4_items, item);
-                        if (item.includes('BLEND285')) isBlend285 = true;
+                        if (/blend\s*285/i.test(item)) isBlend285 = true;
                     });
                 }
 
@@ -2165,6 +2658,7 @@
 
             document.getElementById('totalCount').innerText = counts.total;
             document.getElementById('blendDrinkerCount').innerText = counts.blendDrinker;
+            syncFilterControls();
             updateFilterBadges();
 
             updateChart('chartQ1', 'pie', counts.q1, 'q1');
@@ -2179,28 +2673,56 @@
         }
 
         function count(obj, k) { if (k) obj[k] = (obj[k] || 0) + 1; }
-        function updateQ6(c, v, i, f) { if (c.q6[v]) c.q6[v][i]++; if (f && c.q6_filtered[v]) c.q6_filtered[v][i]++; }
+        function updateQ6(c, v, i, f) {
+            if (!v) return;
+            if (!c.q6[v]) c.q6[v] = [0, 0, 0];
+            if (!c.q6_filtered[v]) c.q6_filtered[v] = [0, 0, 0];
+            c.q6[v][i]++;
+            if (f) c.q6_filtered[v][i]++;
+        }
 
         function updateFilterBadges() {
             const container = document.getElementById('activeFilters');
             container.innerHTML = '';
-            Object.keys(activeFilters).forEach(key => {
-                if (activeFilters[key]) {
-                    const badge = document.createElement('div');
-                    badge.className = 'filter-badge';
-                    badge.onclick = () => toggleFilter(key, null);
-                    const labelSpan = document.createElement('span');
-                    labelSpan.textContent = activeFilters[key];
-                    badge.appendChild(labelSpan);
-                    badge.appendChild(document.createTextNode(' ×'));
-                    container.appendChild(badge);
-                }
+            const items = getActiveFilterItems();
+            items.forEach(item => {
+                const badge = document.createElement('div');
+                badge.className = 'filter-badge';
+                badge.onclick = () => toggleFilter(item.key, null);
+                const labelSpan = document.createElement('span');
+                labelSpan.textContent = item.display;
+                badge.appendChild(labelSpan);
+                badge.appendChild(document.createTextNode(' ×'));
+                container.appendChild(badge);
             });
+            if (items.length >= 2) {
+                const clearBadge = document.createElement('div');
+                clearBadge.className = 'filter-badge';
+                clearBadge.style.background = '#f5ecd0';
+                clearBadge.onclick = clearAllFilters;
+                clearBadge.textContent = 'ล้างทั้งหมด ×';
+                container.appendChild(clearBadge);
+            }
         }
 
         function toggleFilter(filterKey, value) {
             activeFilters[filterKey] = activeFilters[filterKey] === value ? null : value;
             updateDashboardState();
+        }
+
+        function getQ6SampleKeys(dataObj) {
+            const obj = dataObj || {};
+            const base = ['512', '524', '536'];
+            const hasSum = (k) => Array.isArray(obj[k]) && obj[k].some(n => n > 0);
+            const extras = Object.keys(obj).filter(k => !base.includes(k) && hasSum(k)).sort();
+            const baseHasData = base.some(hasSum);
+            if (!baseHasData && extras.length > 0) return extras;
+            return base.concat(extras);
+        }
+
+        function getQ6SampleLabel(code) {
+            const labels = { '512': '512 (ทองอุ่น)', '524': '524 (ทองสว่าง)', '536': '536 (ทองเข้ม)' };
+            return labels[code] || code;
         }
 
         function createGoldGradient(ctx, type) {
@@ -2243,7 +2765,7 @@
                         datasets: [{
                             label: 'จำนวน',
                             data: data,
-                            backgroundColor: ['#D4AF37', '#B8860B', '#E6C670', '#8a6d3b', '#c0c0c0'],
+                            backgroundColor: CHART_COLORS,
                             borderWidth: 1.5,
                             borderColor: '#fff'
                         }]
@@ -2276,14 +2798,14 @@
 
         function updateGroupedBar(id, dataObj) {
             const ctx = document.getElementById(id).getContext('2d');
-            const grad1 = createGoldGradient(ctx, 'warm');
-            const grad2 = createGoldGradient(ctx, 'light');
-            const grad3 = createGoldGradient(ctx, 'dark');
-            const datasets = [
-                { label: '512 (ทองอุ่น)', data: dataObj['512'], backgroundColor: grad1, stack: 'stack0' },
-                { label: '524 (ทองสว่าง)', data: dataObj['524'], backgroundColor: grad2, stack: 'stack1' },
-                { label: '536 (ทองเข้ม)', data: dataObj['536'], backgroundColor: grad3, stack: 'stack2' }
-            ];
+            const grads = [createGoldGradient(ctx, 'warm'), createGoldGradient(ctx, 'light'), createGoldGradient(ctx, 'dark')];
+            const sampleKeys = getQ6SampleKeys(dataObj);
+            const datasets = sampleKeys.map((k, idx) => ({
+                label: getQ6SampleLabel(k),
+                data: (dataObj && dataObj[k]) || [0, 0, 0],
+                backgroundColor: grads[idx % grads.length],
+                stack: 'stack' + idx
+            }));
 
             if (chartInstances[id]) {
                 chartInstances[id].data.datasets = datasets;
@@ -2344,7 +2866,8 @@
             arr.forEach((item, index) => {
                 let count = item[1];
                 let pct = totalPeople > 0 ? ((count / totalPeople) * 100).toFixed(1) : 0;
-                html += `<tr>
+                const isActive = activeFilters.q4 === item[0];
+                html += `<tr class="clickable-row${isActive ? ' active-filter-row' : ''}" data-drink="${escapeHtml(item[0])}">
                     <td><span class="rank-num">#${index + 1}</span></td>
                     <td>
                         <div style="font-weight:500;">${escapeHtml(item[0])}</div>
@@ -2353,7 +2876,11 @@
                     <td style="text-align:right;"><b>${count}</b> <span style="font-size:0.8rem; color:#666;">(${pct}%)</span></td>
                 </tr>`;
             });
-            document.getElementById('topProductTable').innerHTML = html || '<tr><td colspan="3" style="text-align:center; color:#999;">ไม่มีข้อมูล</td></tr>';
+            const tbody = document.getElementById('topProductTable');
+            tbody.innerHTML = html || '<tr><td colspan="3" style="text-align:center; color:#999;">ไม่มีข้อมูล</td></tr>';
+            tbody.querySelectorAll('tr.clickable-row').forEach(tr => {
+                tr.onclick = () => toggleFilter('q4', tr.getAttribute('data-drink'));
+            });
         }
 
         function renderRespondentTable(rows) {
@@ -2417,7 +2944,7 @@
                         datasets: [{
                             label: 'จำนวน',
                             data: data,
-                            backgroundColor: ['#D4AF37', '#B8860B', '#E6C670', '#8a6d3b', '#c0c0c0'],
+                            backgroundColor: CHART_COLORS,
                             borderWidth: 2,
                             borderColor: '#ffffff'
                         }]
@@ -2464,20 +2991,21 @@
                     }
                 };
             } else {
-                const grad1 = createGoldGradient(ctx, 'warm');
-                const grad2 = createGoldGradient(ctx, 'light');
-                const grad3 = createGoldGradient(ctx, 'dark');
+                const grads = [createGoldGradient(ctx, 'warm'), createGoldGradient(ctx, 'light'), createGoldGradient(ctx, 'dark')];
                 const safeObj = dataObj || { '512': [0, 0, 0], '524': [0, 0, 0], '536': [0, 0, 0] };
+                const sampleKeys = getQ6SampleKeys(safeObj);
+                const groupedDatasets = sampleKeys.map((k, idx) => ({
+                    label: getQ6SampleLabel(k),
+                    data: safeObj[k] || [0, 0, 0],
+                    backgroundColor: grads[idx % grads.length],
+                    stack: 'stack' + idx
+                }));
 
                 chartConfig = {
                     type: 'bar',
                     data: {
                         labels: ['ชอบมากที่สุด', 'ชอบปานกลาง', 'ชอบน้อยที่สุด'],
-                        datasets: [
-                            { label: '512 (ทองอุ่น)', data: safeObj['512'], backgroundColor: grad1, stack: 'stack0' },
-                            { label: '524 (ทองสว่าง)', data: safeObj['524'], backgroundColor: grad2, stack: 'stack1' },
-                            { label: '536 (ทองเข้ม)', data: safeObj['536'], backgroundColor: grad3, stack: 'stack2' }
-                        ]
+                        datasets: groupedDatasets
                     },
                     options: {
                         responsive: false,
@@ -2518,12 +3046,14 @@
             return dataUrl;
         }
 
-        function buildA4Page1Element(dateStr, filterText) {
-            const totalCount = document.getElementById('totalCount').innerText;
-            const blendCount = document.getElementById('blendDrinkerCount').innerText;
-            const topTableHtml = document.getElementById('topProductTableWrap').outerHTML;
+        function buildA4FilterBarHtml(filterText) {
+            return filterText
+                ? `<div class="a4-top-filter-bar"><b>ตัวกรองที่เลือก:</b><span>${escapeHtml(filterText)}</span></div>`
+                : `<div class="a4-top-filter-bar"><b>ขอบเขตข้อมูล:</b><span>ข้อมูลทั้งหมด (ไม่ได้เลือกตัวกรอง)</span></div>`;
+        }
 
-            const c = lastChartCounts || {
+        function buildA4Page1Element(dateStr, filterText, countsSnapshot, totalCount, blendCount, cleanTopTableHtml) {
+            const c = countsSnapshot || {
                 q1: {}, q2: {}, q3: {}, q5: {}, q7: {},
                 q6: { '512': [0, 0, 0], '524': [0, 0, 0], '536': [0, 0, 0] },
                 q6_filtered: { '512': [0, 0, 0], '524': [0, 0, 0], '536': [0, 0, 0] }
@@ -2541,11 +3071,12 @@
             page1.className = 'a4-page';
             page1.innerHTML = `
                 <div>
+                    ${buildA4FilterBarHtml(filterText)}
                     <div class="a4-page-header">
                         <div>
                             <h1>BLEND285 SENSORY TEST REPORT</h1>
                             <div style="font-size:0.88rem; color:#555; margin-top:2px;">
-                                สรุปผลการทดสอบสุรา ${filterText ? ' | ตัวกรอง: ' + escapeHtml(filterText) : ''}
+                                สรุปผลการทดสอบสุรา Sensory Test
                             </div>
                         </div>
                         <div class="a4-meta">
@@ -2582,7 +3113,7 @@
                     <div class="a4-chart-card">
                         <div class="a4-chart-title">4. สินค้ายอดนิยม (Top 5) จำนวน (คน) | %</div>
                         <div style="flex:1; display:flex; align-items:center; width:100%;">
-                            ${topTableHtml}
+                            ${cleanTopTableHtml}
                         </div>
                     </div>
                     <div class="a4-chart-card">
@@ -2611,45 +3142,42 @@
             return page1;
         }
 
-        function buildA4TablePageElement(rowsChunk, startIndex, totalRows, pageNumber, totalPages, dateStr) {
+        function buildA4TableRowElement(row, rowNum) {
+            const f = extractRowFields(row);
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="text-center"><b>${rowNum}</b></td>
+                <td>${escapeHtml(f.timestamp || '-')}</td>
+                <td class="text-center"><b>${escapeHtml(f.phone || '-')}</b></td>
+                <td>${escapeHtml(f.place || '-')}</td>
+                <td class="text-center">${escapeHtml(f.gender || '-')}</td>
+                <td class="text-center">${escapeHtml(f.age || '-')}</td>
+                <td>${escapeHtml(f.drinks || '-')}</td>
+                <td class="text-center">${escapeHtml(f.freq || '-')}</td>
+                <td class="text-center"><b>${escapeHtml(f.r1 || '-')}</b></td>
+                <td class="text-center"><b>${escapeHtml(f.r2 || '-')}</b></td>
+                <td class="text-center"><b>${escapeHtml(f.r3 || '-')}</b></td>
+                <td class="text-center">${escapeHtml(f.similar || '-')}</td>
+                <td>${escapeHtml(f.comment || '-')}</td>
+            `;
+            return tr;
+        }
+
+        function buildA4TablePageShell(dateStr, filterText) {
             const page = document.createElement('div');
             page.className = 'a4-page';
             page.style.height = '1584px';
-
-            const rowsHtml = rowsChunk.length > 0
-                ? rowsChunk.map((row, i) => {
-                    const f = extractRowFields(row);
-                    const rowNum = startIndex + i + 1;
-                    return `<tr>
-                        <td class="text-center"><b>${rowNum}</b></td>
-                        <td>${escapeHtml(f.timestamp || '-')}</td>
-                        <td class="text-center"><b>${escapeHtml(f.phone || '-')}</b></td>
-                        <td>${escapeHtml(f.place || '-')}</td>
-                        <td class="text-center">${escapeHtml(f.gender || '-')}</td>
-                        <td class="text-center">${escapeHtml(f.age || '-')}</td>
-                        <td>${escapeHtml(f.drinks || '-')}</td>
-                        <td class="text-center">${escapeHtml(f.freq || '-')}</td>
-                        <td class="text-center"><b>${escapeHtml(f.r1 || '-')}</b></td>
-                        <td class="text-center"><b>${escapeHtml(f.r2 || '-')}</b></td>
-                        <td class="text-center"><b>${escapeHtml(f.r3 || '-')}</b></td>
-                        <td class="text-center">${escapeHtml(f.similar || '-')}</td>
-                        <td>${escapeHtml(f.comment || '-')}</td>
-                    </tr>`;
-                }).join('')
-                : `<tr><td colspan="13" class="text-center" style="padding:24px; color:#888;">ไม่มีข้อมูลผู้ตอบแบบสอบถาม</td></tr>`;
-
             page.innerHTML = `
-                <div style="flex:1; display:flex; flex-direction:column;">
+                <div style="flex:1; min-height:0; display:flex; flex-direction:column;">
+                    ${buildA4FilterBarHtml(filterText)}
                     <div class="a4-page-header">
                         <div>
                             <h1>ตารางข้อมูลผู้กรอกแบบฟอร์ม (รายบุคคลครบทุกช่อง)</h1>
-                            <div style="font-size:0.86rem; color:#555; margin-top:2px;">
-                                แสดงข้อมูลผู้ตอบแบบสอบถามรายการที่ ${rowsChunk.length > 0 ? (startIndex + 1) + ' - ' + (startIndex + rowsChunk.length) : '0'} จากทั้งหมด ${totalRows} คน
-                            </div>
+                            <div class="a4-range-subtitle" style="font-size:0.86rem; color:#555; margin-top:2px;"></div>
                         </div>
                         <div class="a4-meta">
                             <div><b>วันที่ออกรายงาน:</b> ${escapeHtml(dateStr)}</div>
-                            <div><b>หน้าที่ ${pageNumber} / ${totalPages}</b></div>
+                            <div class="a4-page-num-meta"></div>
                         </div>
                     </div>
 
@@ -2672,22 +3200,23 @@
                                     <th style="width: 9%;">8. ข้อเสนอแนะ</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                ${rowsHtml}
-                            </tbody>
+                            <tbody></tbody>
                         </table>
                     </div>
                 </div>
 
                 <div class="a4-page-footer">
                     <span>BLEND285 Sensory Test — ตารางข้อมูลผู้กรอกแบบฟอร์มครบทุกช่อง</span>
-                    <span>หน้า ${pageNumber} / ${totalPages}</span>
+                    <span class="a4-page-num-footer"></span>
                 </div>
             `;
             return page;
         }
 
         async function exportReportA4() {
+            if (isExportingA4) return;
+            isExportingA4 = true;
+
             Swal.fire({
                 title: 'กำลังสร้างไฟล์ Report ขนาด A4 ความละเอียดสูง...',
                 text: 'กำลังเรนเดอร์กราฟสมมาตรระดับ Ultra HD (หน้าที่ 1) และตารางข้อมูลผู้กรอก (หน้าที่ 2)...',
@@ -2708,34 +3237,69 @@
                     now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
                 const fileDate = now.toISOString().slice(0, 10);
 
-                const activeFilterList = Object.keys(activeFilters).filter(k => activeFilters[k]).map(k => activeFilters[k]);
-                const filterText = activeFilterList.join(', ');
+                const rows = (lastFilteredData || []).slice();
+                const countsSnapshot = lastChartCounts ? JSON.parse(JSON.stringify(lastChartCounts)) : null;
+                const totalCount = document.getElementById('totalCount').innerText;
+                const blendCount = document.getElementById('blendDrinkerCount').innerText;
+                const topWrapEl = document.getElementById('topProductTableWrap');
+                const cleanTopTableHtml = topWrapEl ? topWrapEl.outerHTML.replace(/\sid="[^"]*"/g, '') : '';
+                const filterText = getActiveFilterItems().map(i => i.display).join(' | ');
 
-                const rows = lastFilteredData || [];
-                const ROWS_PER_A4_PAGE = 22;
-                const rowChunks = [];
+                const page1El = buildA4Page1Element(dateStr, filterText, countsSnapshot, totalCount, blendCount, cleanTopTableHtml);
+                stage.appendChild(page1El);
+
+                const tablePagesMeta = [];
+                let currentPage = buildA4TablePageShell(dateStr, filterText);
+                stage.appendChild(currentPage);
+                let tableWrap = currentPage.querySelector('.a4-table-wrap');
+                let tableEl = currentPage.querySelector('.a4-report-table');
+                let tbody = tableEl.querySelector('tbody');
+
                 if (rows.length === 0) {
-                    rowChunks.push([]);
+                    tbody.innerHTML = `<tr><td colspan="13" class="text-center" style="padding:24px; color:#888;">ไม่มีข้อมูลผู้ตอบแบบสอบถาม</td></tr>`;
+                    tablePagesMeta.push({ el: currentPage, start: 0, end: 0 });
                 } else {
-                    for (let i = 0; i < rows.length; i += ROWS_PER_A4_PAGE) {
-                        rowChunks.push(rows.slice(i, i + ROWS_PER_A4_PAGE));
+                    let pageStart = 1;
+                    for (let i = 0; i < rows.length; i++) {
+                        const rowNum = i + 1;
+                        const tr = buildA4TableRowElement(rows[i], rowNum);
+                        tbody.appendChild(tr);
+
+                        if (tableEl.offsetHeight > tableWrap.clientHeight && tbody.children.length > 1) {
+                            tbody.removeChild(tr);
+                            tablePagesMeta.push({ el: currentPage, start: pageStart, end: rowNum - 1 });
+
+                            currentPage = buildA4TablePageShell(dateStr, filterText);
+                            stage.appendChild(currentPage);
+                            tableWrap = currentPage.querySelector('.a4-table-wrap');
+                            tableEl = currentPage.querySelector('.a4-report-table');
+                            tbody = tableEl.querySelector('tbody');
+                            tbody.appendChild(tr);
+                            pageStart = rowNum;
+                        }
                     }
+                    tablePagesMeta.push({ el: currentPage, start: pageStart, end: rows.length });
                 }
 
-                const totalPages = 1 + rowChunks.length;
-
-                const page1El = buildA4Page1Element(dateStr, filterText);
+                const totalPages = 1 + tablePagesMeta.length;
                 const page1TotalBadge = page1El.querySelector('.a4-meta div:last-child');
                 if (page1TotalBadge) page1TotalBadge.innerHTML = `<b>หน้าที่ 1 / ${totalPages}</b> (สรุปผลกราฟทั้งหมด)`;
                 const page1FooterRight = page1El.querySelector('.a4-page-footer span:last-child');
                 if (page1FooterRight) page1FooterRight.textContent = `หน้า 1 / ${totalPages}`;
-                stage.appendChild(page1El);
 
-                const tablePageElements = [];
-                rowChunks.forEach((chunk, idx) => {
-                    const pEl = buildA4TablePageElement(chunk, idx * ROWS_PER_A4_PAGE, rows.length, idx + 2, totalPages, dateStr);
-                    stage.appendChild(pEl);
-                    tablePageElements.push(pEl);
+                const tablePageElements = tablePagesMeta.map((meta, idx) => {
+                    const pageNumber = idx + 2;
+                    const rangeSub = meta.el.querySelector('.a4-range-subtitle');
+                    if (rangeSub) {
+                        rangeSub.textContent = meta.start > 0
+                            ? `แสดงข้อมูลผู้ตอบแบบสอบถามรายการที่ ${meta.start} - ${meta.end} จากทั้งหมด ${rows.length} คน`
+                            : `แสดงข้อมูลผู้ตอบแบบสอบถามรายการที่ 0 จากทั้งหมด 0 คน`;
+                    }
+                    const numMeta = meta.el.querySelector('.a4-page-num-meta');
+                    if (numMeta) numMeta.innerHTML = `<b>หน้าที่ ${pageNumber} / ${totalPages}</b>`;
+                    const numFooter = meta.el.querySelector('.a4-page-num-footer');
+                    if (numFooter) numFooter.textContent = `หน้า ${pageNumber} / ${totalPages}`;
+                    return meta.el;
                 });
 
                 const imgs = Array.from(stage.querySelectorAll('img'));
@@ -2755,7 +3319,7 @@
                     for (let i = 0; i < allPages.length; i++) {
                         if (i > 0) pdf.addPage('a4', 'portrait');
                         const canvas = await html2canvas(allPages[i], {
-                            scale: 3.5,
+                            scale: 2.5,
                             useCORS: true,
                             logging: false,
                             backgroundColor: '#ffffff',
@@ -2765,14 +3329,14 @@
                             windowHeight: 1584
                         });
                         const imgData = canvas.toDataURL('image/png', 1.0);
-                        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'SLOW');
+                        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
                     }
 
                     pdf.save(`BlendSignature_Report_A4_${fileDate}.pdf`);
                 } else {
                     for (let i = 0; i < allPages.length; i++) {
                         const canvas = await html2canvas(allPages[i], {
-                            scale: 3.5,
+                            scale: 2.5,
                             useCORS: true,
                             logging: false,
                             backgroundColor: '#ffffff',
@@ -2803,6 +3367,8 @@
                 console.error(err);
                 stage.innerHTML = '';
                 Swal.fire('Error', 'ไม่สามารถบันทึกไฟล์รายงานได้', 'error');
+            } finally {
+                isExportingA4 = false;
             }
         }
 
