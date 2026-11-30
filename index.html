@@ -1686,6 +1686,7 @@
         let isCheckingLogin = false;
         let isExportingA4 = false;
         let isTogglingTesting = false;
+        let testingStatusVersion = 0;
         let revealObserver = null;
         let datasetPreferMonthFirst = false;
         let adminSessionCache = { passcode: '', eventGateKey: '', requireGateKey: false, testingOpen: true };
@@ -2120,6 +2121,7 @@
 
             const btn = document.getElementById('btnToggleTesting');
             isTogglingTesting = true;
+            testingStatusVersion++;
             if (btn) btn.disabled = true;
             try {
                 const res = await callAuthApi({
@@ -2133,6 +2135,7 @@
                     return;
                 }
                 if (res && res.ok) {
+                    testingStatusVersion++;
                     adminSessionCache.testingOpen = Boolean(res.testingOpen);
                     if (typeof res.eventGateKey === 'string') adminSessionCache.eventGateKey = res.eventGateKey;
                     if (typeof res.requireGateKey === 'boolean') adminSessionCache.requireGateKey = res.requireGateKey;
@@ -2623,6 +2626,7 @@
         async function fetchRemoteResponseRows() {
             const apiUrl = getEffectiveApiUrl();
             if (apiUrl) {
+                const statusVerBefore = testingStatusVersion;
                 const res = await callAuthApi({ action: 'get_dashboard_data', passcode: adminSessionCache.passcode });
                 if (res && res.authError) {
                     throw Object.assign(new Error(res.message || 'Unauthorized'), { isAuthError: true });
@@ -2630,7 +2634,7 @@
                 if (res && res.ok && Array.isArray(res.rows)) {
                     if (typeof res.eventGateKey === 'string') adminSessionCache.eventGateKey = res.eventGateKey;
                     if (typeof res.requireGateKey === 'boolean') adminSessionCache.requireGateKey = res.requireGateKey;
-                    if (typeof res.testingOpen === 'boolean') {
+                    if (typeof res.testingOpen === 'boolean' && testingStatusVersion === statusVerBefore) {
                         adminSessionCache.testingOpen = res.testingOpen;
                         updateTestingToggleUI();
                     }
@@ -2658,7 +2662,7 @@
         }
 
         async function loadDashboardData(silent = false, forceRender = false) {
-            if (isDashboardLoading || isExportingA4) return;
+            if (isDashboardLoading || isExportingA4 || isTogglingTesting) return;
             isDashboardLoading = true;
             if (!silent) Swal.fire({ title: 'กำลังประมวลผลข้อมูล', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
@@ -3594,7 +3598,7 @@
         function setupScrollReveal() {
             if (revealObserver) revealObserver.disconnect();
             revealObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+        ries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
             }, { threshold: 0.05 });
             document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
         }
