@@ -563,6 +563,48 @@
             box-shadow: 0 6px 15px rgba(184, 134, 11, 0.3);
         }
 
+        .btn-testing-toggle {
+            padding: 9px 18px;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .btn-testing-toggle.is-open {
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.25);
+        }
+
+        .btn-testing-toggle.is-closed {
+            background: linear-gradient(135deg, #c62828, #e53935);
+            box-shadow: 0 4px 12px rgba(198, 40, 40, 0.28);
+        }
+
+        .btn-testing-toggle:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .testing-closed-banner {
+            background: linear-gradient(135deg, #fff4f4 0%, #ffe3e3 100%);
+            border: 1.5px solid #e57373;
+            color: #b71c1c;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .step-box.disabled-box {
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
         .auto-refresh-indicator {
             display: inline-flex;
             align-items: center;
@@ -1129,6 +1171,30 @@
                 padding: 25px 18px;
             }
         }
+
+        @media print {
+
+            .no-print,
+            .header-row button,
+            #btnToggleTesting,
+            #dashboardFilterBar,
+            #activeFilters,
+            .auto-refresh-indicator,
+            .bg-fixed,
+            .bg-overlay {
+                display: none !important;
+            }
+
+            body {
+                background: #fff !important;
+            }
+
+            .glass-card {
+                box-shadow: none !important;
+                border: none !important;
+                backdrop-filter: none !important;
+            }
+        }
     </style>
 </head>
 
@@ -1147,7 +1213,13 @@
                 BLEND285</div>
             <p class="sub-logo" style="margin-bottom: 22px;">ระบบบันทึกผลการทดสอบสุรา Sensory Test</p>
 
-            <div class="step-box">
+            <div id="testingClosedBanner" class="testing-closed-banner hidden">
+                <div style="font-size: 1.05rem; font-weight: 700; margin-bottom: 4px;">🔒 ขณะนี้ปิดรับการทดสอบชั่วคราว
+                </div>
+                <div style="font-size: 0.84rem;">กรุณารอเปิดระบบในช่วงเวลาที่ผู้จัดงานกำหนด</div>
+            </div>
+
+            <div class="step-box" id="step1Box">
                 <div class="step-label">
                     <span class="step-num-badge">1</span>
                     <span>ลงทะเบียนเบอร์มือถือเพื่อรับรหัสผ่านเข้าแบบทดสอบ</span>
@@ -1178,7 +1250,8 @@
                     placeholder="••••••" maxlength="6" autocomplete="one-time-code"
                     oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)"
                     onkeydown="if(event.key==='Enter') checkLogin()">
-                <button type="button" class="btn-gold" onclick="checkLogin()">เข้าสู่ระบบทำแบบสอบถาม</button>
+                <button type="button" id="btnLoginSurvey" class="btn-gold"
+                    onclick="checkLogin()">เข้าสู่ระบบทำแบบสอบถาม</button>
             </div>
 
             <div id="adminLinkWrap" class="hidden" style="text-align: center; margin-top: 8px;">
@@ -1205,7 +1278,8 @@
                 <div class="form-header"><span class="q-badge">1</span> สถานที่ทดสอบ <span style="color:red">*</span>
                 </div>
                 <div class="options-grid">
-                    <label class="option-item"><input type="radio" name="q1" value="อาคารแสงโสม 4"> อาคารแสงโสม 4</label>
+                    <label class="option-item"><input type="radio" name="q1" value="อาคารแสงโสม 4"> อาคารแสงโสม
+                        4</label>
                     <label class="option-item"><input type="radio" name="q1" value="โรงงาน สุรากระทิงแดง (1988) จำกัด">
                         โรงงาน สุรากระทิงแดง (1988) จำกัด</label>
                 </div>
@@ -1387,7 +1461,9 @@
                         </span>
                     </div>
                 </div>
-                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <div class="no-print" style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button type="button" id="btnToggleTesting" class="btn-testing-toggle is-open no-print"
+                        onclick="toggleTestingStatus()">🟢 เปิดรับการทดสอบ</button>
                     <button class="btn-share" onclick="loadDashboardData(false)">🔄 รีเฟรชข้อมูล</button>
                     <button class="btn-share" onclick="openQrPosterModal()">🖨️ พิมพ์ป้าย QR หน้างาน</button>
                     <button class="btn-share" onclick="exportReportA4()">📥 Download Report (A4)</button>
@@ -1398,27 +1474,39 @@
             <div class="filter-bar no-print" id="dashboardFilterBar">
                 <div class="filter-item">
                     <label for="filterQ1">1. สถานที่ทดสอบ</label>
-                    <select id="filterQ1" onchange="onFilterControlChange('q1', this.value)"><option value="">ทั้งหมด</option></select>
+                    <select id="filterQ1" onchange="onFilterControlChange('q1', this.value)">
+                        <option value="">ทั้งหมด</option>
+                    </select>
                 </div>
                 <div class="filter-item">
                     <label for="filterQ2">2. เพศ</label>
-                    <select id="filterQ2" onchange="onFilterControlChange('q2', this.value)"><option value="">ทั้งหมด</option></select>
+                    <select id="filterQ2" onchange="onFilterControlChange('q2', this.value)">
+                        <option value="">ทั้งหมด</option>
+                    </select>
                 </div>
                 <div class="filter-item">
                     <label for="filterQ3">3. ช่วงอายุ</label>
-                    <select id="filterQ3" onchange="onFilterControlChange('q3', this.value)"><option value="">ทั้งหมด</option></select>
+                    <select id="filterQ3" onchange="onFilterControlChange('q3', this.value)">
+                        <option value="">ทั้งหมด</option>
+                    </select>
                 </div>
                 <div class="filter-item">
                     <label for="filterQ4">4. เครื่องดื่มที่นิยม</label>
-                    <select id="filterQ4" onchange="onFilterControlChange('q4', this.value)"><option value="">ทั้งหมด</option></select>
+                    <select id="filterQ4" onchange="onFilterControlChange('q4', this.value)">
+                        <option value="">ทั้งหมด</option>
+                    </select>
                 </div>
                 <div class="filter-item">
                     <label for="filterQ5">5. ความถี่ในการดื่ม</label>
-                    <select id="filterQ5" onchange="onFilterControlChange('q5', this.value)"><option value="">ทั้งหมด</option></select>
+                    <select id="filterQ5" onchange="onFilterControlChange('q5', this.value)">
+                        <option value="">ทั้งหมด</option>
+                    </select>
                 </div>
                 <div class="filter-item">
                     <label for="filterQ7">7. ความใกล้เคียง</label>
-                    <select id="filterQ7" onchange="onFilterControlChange('q7', this.value)"><option value="">ทั้งหมด</option></select>
+                    <select id="filterQ7" onchange="onFilterControlChange('q7', this.value)">
+                        <option value="">ทั้งหมด</option>
+                    </select>
                 </div>
                 <div class="filter-item">
                     <label for="filterDateFrom">ตั้งแต่วันที่</label>
@@ -1429,7 +1517,8 @@
                     <input type="date" id="filterDateTo" onchange="onFilterControlChange('dateTo', this.value)">
                 </div>
                 <div class="filter-item filter-actions">
-                    <button type="button" class="btn-clear-filter" id="btnClearFilters" onclick="clearAllFilters()">ล้างตัวกรอง</button>
+                    <button type="button" class="btn-clear-filter" id="btnClearFilters"
+                        onclick="clearAllFilters()">ล้างตัวกรอง</button>
                 </div>
             </div>
 
@@ -1596,8 +1685,10 @@
         let isRequestingOtp = false;
         let isCheckingLogin = false;
         let isExportingA4 = false;
+        let isTogglingTesting = false;
+        let revealObserver = null;
         let datasetPreferMonthFirst = false;
-        let adminSessionCache = { passcode: '', eventGateKey: '', requireGateKey: false };
+        let adminSessionCache = { passcode: '', eventGateKey: '', requireGateKey: false, testingOpen: true };
 
         let sensoryChannel = null;
         try {
@@ -1605,7 +1696,7 @@
                 sensoryChannel = new BroadcastChannel('blend285_sensory_2026_channel');
                 sensoryChannel.onmessage = (event) => {
                     if (event && event.data && event.data.type === 'NEW_SUBMISSION') {
-                        if (getSavedSession() === 'ADMIN') loadDashboardData(true, true);
+                        if (getSavedSession() === 'ADMIN' && adminSessionCache.passcode) loadDashboardData(true, true);
                     }
                 };
             }
@@ -1613,7 +1704,7 @@
 
         window.addEventListener('storage', (e) => {
             if (e.key === PENDING_ROWS_KEY || e.key === CACHE_ROWS_KEY) {
-                if (getSavedSession() === 'ADMIN') loadDashboardData(true, true);
+                if (getSavedSession() === 'ADMIN' && adminSessionCache.passcode) loadDashboardData(true, true);
             }
         });
 
@@ -1640,6 +1731,15 @@
 
         function getTodayDateKey() {
             return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+        }
+
+        function formatBangkokTimestamp(date) {
+            const parts = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Bangkok',
+                year: 'numeric', month: 'numeric', day: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            }).formatToParts(date).reduce((acc, p) => { acc[p.type] = p.value; return acc; }, {});
+            return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}:${parts.second}`;
         }
 
         function getOrCreateDeviceId() {
@@ -1707,7 +1807,8 @@
                     adminSessionCache = {
                         passcode: String(parsed.passcode || ''),
                         eventGateKey: String(parsed.eventGateKey || ''),
-                        requireGateKey: Boolean(parsed.requireGateKey)
+                        requireGateKey: Boolean(parsed.requireGateKey),
+                        testingOpen: parsed.testingOpen !== false
                     };
                 }
             } catch (e) { }
@@ -1723,7 +1824,7 @@
             try { sessionStorage.removeItem(ACTIVE_AUTH_PAYLOAD_KEY); } catch (e) { }
             try { localStorage.removeItem(ACTIVE_AUTH_PAYLOAD_KEY); } catch (e) { }
             try { sessionStorage.removeItem(ADMIN_SESSION_CACHE_KEY); } catch (e) { }
-            adminSessionCache = { passcode: '', eventGateKey: '', requireGateKey: false };
+            adminSessionCache = { passcode: '', eventGateKey: '', requireGateKey: false, testingOpen: true };
         }
 
         function saveTesterAuthPayload(phone, token) {
@@ -1792,6 +1893,7 @@
                 const res = await callAuthApi({ action: 'request_otp', phone: phone, deviceId: getOrCreateDeviceId(), gateKey: getStoredGateKey() });
                 Swal.close();
                 if (!res.ok) {
+                    if (res.testingClosed) applyPublicTestingStatus(false);
                     Swal.fire({ icon: 'error', title: 'ไม่สามารถออกรหัสได้', text: res.message || 'กรุณาตรวจสอบข้อมูลอีกครั้ง', confirmButtonColor: '#D4AF37' });
                     return;
                 }
@@ -1846,6 +1948,7 @@
                 const res = await callAuthApi({ action: 'verify_otp', phone: phone, token: code, deviceId: getOrCreateDeviceId(), gateKey: getStoredGateKey() });
                 Swal.close();
                 if (!res.ok) {
+                    if (res.testingClosed) applyPublicTestingStatus(false);
                     Swal.fire({ icon: 'error', title: 'เข้าสู่ระบบไม่สำเร็จ', text: res.message || 'รหัสผ่านไม่ถูกต้องหรือถูกใช้งานไปแล้ว', confirmButtonColor: '#D4AF37' });
                     return;
                 }
@@ -1878,7 +1981,12 @@
                 const res = await callAuthApi({ action: 'verify_admin', passcode: adminCode.trim() });
                 Swal.close();
                 if (res.ok) {
-                    adminSessionCache = { passcode: adminCode.trim(), eventGateKey: res.eventGateKey || '', requireGateKey: Boolean(res.requireGateKey) };
+                    adminSessionCache = {
+                        passcode: adminCode.trim(),
+                        eventGateKey: res.eventGateKey || '',
+                        requireGateKey: Boolean(res.requireGateKey),
+                        testingOpen: res.testingOpen !== false
+                    };
                     saveAdminSessionCache();
                     saveSession('ADMIN');
                     openDashboardView();
@@ -1980,12 +2088,104 @@
             setTimeout(setupScrollReveal, 300);
         }
 
+        function updateTestingToggleUI() {
+            const btn = document.getElementById('btnToggleTesting');
+            if (!btn) return;
+            const isOpen = adminSessionCache.testingOpen !== false;
+            btn.classList.toggle('is-open', isOpen);
+            btn.classList.toggle('is-closed', !isOpen);
+            btn.textContent = isOpen ? '🟢 เปิดรับการทดสอบ' : '🔴 ปิดรับการทดสอบอยู่';
+        }
+
+        async function toggleTestingStatus() {
+            if (isTogglingTesting) return;
+            if (!adminSessionCache.passcode) {
+                goHome();
+                Swal.fire('เซสชันหมดอายุ', 'กรุณาเข้าสู่ระบบผู้ดูแลใหม่อีกครั้ง', 'info');
+                return;
+            }
+            const nextOpen = adminSessionCache.testingOpen === false;
+            const confirmRes = await Swal.fire({
+                icon: nextOpen ? 'question' : 'warning',
+                title: nextOpen ? 'เปิดรับการทดสอบ?' : 'ปิดรับการทดสอบชั่วคราว?',
+                text: nextOpen
+                    ? 'ผู้เข้าร่วมจะสามารถขอรหัสและทำแบบทดสอบได้ตามปกติ'
+                    : 'ผู้เข้าร่วมนอกช่วงเวลาจะไม่สามารถขอรหัส เข้าสู่ระบบ หรือส่งคำตอบได้',
+                showCancelButton: true,
+                confirmButtonColor: nextOpen ? '#2e7d32' : '#c62828',
+                confirmButtonText: nextOpen ? 'เปิดรับการทดสอบ' : 'ปิดรับการทดสอบ',
+                cancelButtonText: 'ยกเลิก'
+            });
+            if (!confirmRes.isConfirmed) return;
+
+            const btn = document.getElementById('btnToggleTesting');
+            isTogglingTesting = true;
+            if (btn) btn.disabled = true;
+            try {
+                const res = await callAuthApi({
+                    action: 'update_testing_status',
+                    passcode: adminSessionCache.passcode,
+                    testingOpen: nextOpen
+                });
+                if (res && res.authError) {
+                    goHome();
+                    Swal.fire('เซสชันหมดอายุ', res.message || 'กรุณาเข้าสู่ระบบผู้ดูแลใหม่อีกครั้ง', 'warning');
+                    return;
+                }
+                if (res && res.ok) {
+                    adminSessionCache.testingOpen = Boolean(res.testingOpen);
+                    if (typeof res.eventGateKey === 'string') adminSessionCache.eventGateKey = res.eventGateKey;
+                    if (typeof res.requireGateKey === 'boolean') adminSessionCache.requireGateKey = res.requireGateKey;
+                    saveAdminSessionCache();
+                    updateTestingToggleUI();
+                    Swal.fire({
+                        icon: 'success',
+                        title: adminSessionCache.testingOpen ? 'เปิดรับการทดสอบแล้ว' : 'ปิดรับการทดสอบแล้ว',
+                        timer: 1400,
+                        showConfirmButton: false
+                    });
+                } else {
+                    Swal.fire('Error', (res && res.message) || 'ไม่สามารถอัปเดตสถานะการทดสอบได้', 'error');
+                }
+            } catch (e) {
+                Swal.fire('Error', 'ไม่สามารถอัปเดตสถานะการทดสอบได้', 'error');
+            } finally {
+                isTogglingTesting = false;
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function applyPublicTestingStatus(isOpen) {
+            const closed = !isOpen;
+            const banner = document.getElementById('testingClosedBanner');
+            const step1 = document.getElementById('step1Box');
+            const step2 = document.getElementById('step2Box');
+            const phone = document.getElementById('userPhone');
+            const btnOtp = document.getElementById('btnRequestOtp');
+            const pass = document.getElementById('passcode');
+            const btnLogin = document.getElementById('btnLoginSurvey');
+            if (banner) banner.classList.toggle('hidden', !closed);
+            if (step1) step1.classList.toggle('disabled-box', closed);
+            if (step2) step2.classList.toggle('disabled-box', closed);
+            [phone, btnOtp, pass, btnLogin].forEach(el => { if (el) el.disabled = closed; });
+        }
+
+        async function refreshPublicTestingStatus() {
+            try {
+                const res = await callAuthApi({ action: 'get_public_status' });
+                if (res && res.ok && typeof res.testingOpen === 'boolean') {
+                    applyPublicTestingStatus(res.testingOpen);
+                }
+            } catch (e) { }
+        }
+
         function openDashboardView() {
             document.getElementById('loginSection').classList.add('hidden');
             document.getElementById('surveyForm').classList.add('hidden');
             const dashEl = document.getElementById('dashboardSection');
             dashEl.classList.remove('hidden');
             dashEl.classList.add('fade-in');
+            updateTestingToggleUI();
             loadDashboardData(false, true);
             startDashboardAutoRefresh();
             setTimeout(setupScrollReveal, 300);
@@ -2006,13 +2206,14 @@
             const loginEl = document.getElementById('loginSection');
             loginEl.classList.remove('hidden');
             loginEl.classList.add('fade-in');
+            refreshPublicTestingStatus();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function startDashboardAutoRefresh() {
             stopDashboardAutoRefresh();
             dashboardRefreshTimer = setInterval(() => {
-                if (getSavedSession() === 'ADMIN' && !document.hidden) loadDashboardData(true, false);
+                if (getSavedSession() === 'ADMIN' && adminSessionCache.passcode && !document.hidden) loadDashboardData(true, false);
             }, AUTO_REFRESH_INTERVAL_MS);
         }
 
@@ -2098,7 +2299,10 @@
             const savedSession = getSavedSession();
             if (savedSession === 'TESTER' && getTesterAuthPayload()) openSurveyView();
             else if (savedSession === 'ADMIN' && adminSessionCache.passcode) openDashboardView();
-            else if (savedSession === 'ADMIN') clearSavedSession();
+            else {
+                if (savedSession === 'ADMIN') clearSavedSession();
+                refreshPublicTestingStatus();
+            }
         });
 
         document.getElementById('q4_other_chk').addEventListener('change', function () {
@@ -2202,7 +2406,7 @@
                         q6_r1: r1.value, q6_r2: r2.value, q6_r3: r3.value, q7: q7Val, q8: finalQ8
                     };
                     const pendingRow = {
-                        'ประทับเวลา': new Date().toLocaleString('th-TH'),
+                        'ประทับเวลา': formatBangkokTimestamp(new Date()),
                         'เบอร์โทรศัพท์': authPayload.phone,
                         'สถานที่ทดสอบสุรา': q1Val, 'เพศ': q2Val, 'ช่วงอายุ': q3Val,
                         'เครื่องดื่มแอลกอฮอล์ที่ท่านชอบดื่ม': q4Selected.join(', '),
@@ -2228,6 +2432,10 @@
                         });
 
                         if (!submitRes.ok) {
+                            if (submitRes.testingClosed) {
+                                applyPublicTestingStatus(false);
+                                goHome();
+                            }
                             Swal.fire({ icon: 'error', title: 'ไม่สามารถส่งคำตอบได้', text: submitRes.message || 'สิทธิ์ของท่านถูกใช้งานไปแล้วในวันนี้', confirmButtonColor: '#D4AF37' });
                             isSubmittingForm = false;
                             return;
@@ -2422,6 +2630,10 @@
                 if (res && res.ok && Array.isArray(res.rows)) {
                     if (typeof res.eventGateKey === 'string') adminSessionCache.eventGateKey = res.eventGateKey;
                     if (typeof res.requireGateKey === 'boolean') adminSessionCache.requireGateKey = res.requireGateKey;
+                    if (typeof res.testingOpen === 'boolean') {
+                        adminSessionCache.testingOpen = res.testingOpen;
+                        updateTestingToggleUI();
+                    }
                     saveAdminSessionCache();
                     return res.rows.filter(isValidResponseRow);
                 }
@@ -2558,6 +2770,12 @@
                 const el = document.getElementById(map[key]);
                 if (el) el.value = activeFilters[key] || '';
             });
+            const dateFromEl = document.getElementById('filterDateFrom');
+            const dateToEl = document.getElementById('filterDateTo');
+            if (dateFromEl && dateToEl) {
+                dateToEl.min = activeFilters.dateFrom || '';
+                dateFromEl.max = activeFilters.dateTo || '';
+            }
         }
 
         function onFilterControlChange(key, value) {
@@ -3234,7 +3452,7 @@
                 const now = new Date();
                 const dateStr = now.toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' +
                     now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-                const fileDate = now.toISOString().slice(0, 10);
+                const fileDate = getTodayDateKey();
 
                 const rows = (lastFilteredData || []).slice();
                 const countsSnapshot = lastChartCounts ? JSON.parse(JSON.stringify(lastChartCounts)) : null;
@@ -3359,7 +3577,7 @@
                 Swal.fire({
                     icon: 'success',
                     title: 'ดาวน์โหลด Report (A4) ความละเอียดสูงเรียบร้อย',
-                    text: 'จัดหน้ากระดาษ A4 สมมาตรคมชัดระดับ Ultra HD ครบทุกกราฟ (หน้าที่ 1) และตารางข้อมูลพร้อมเบอร์โทร (หน้าที่ 2)',
+                    text: `จัดหน้ากระดาษ A4 สมมาตรครบทุกกราฟ (หน้า 1) และตารางข้อมูล (รวมทั้งหมด ${totalPages} หน้า)`,
                     confirmButtonColor: '#D4AF37'
                 });
             } catch (err) {
@@ -3374,10 +3592,11 @@
         const exportImage = exportReportA4;
 
         function setupScrollReveal() {
-            const observer = new IntersectionObserver((entries) => {
+            if (revealObserver) revealObserver.disconnect();
+            revealObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
             }, { threshold: 0.05 });
-            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
         }
     </script>
 </body>
