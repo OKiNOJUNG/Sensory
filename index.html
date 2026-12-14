@@ -600,6 +600,15 @@
             text-align: center;
         }
 
+        .tester-resume-banner {
+            background: linear-gradient(135deg, #fffdf4 0%, #faecc4 100%);
+            border: 2px solid #D4AF37;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
         .step-box.disabled-box {
             opacity: 0.55;
             pointer-events: none;
@@ -1219,6 +1228,16 @@
                 <div style="font-size: 0.84rem;">กรุณารอเปิดระบบในช่วงเวลาที่ผู้จัดงานกำหนด</div>
             </div>
 
+            <div id="testerResumeBanner" class="tester-resume-banner hidden">
+                <div style="font-size: 0.96rem; font-weight: 700; color: #8a6d3b; margin-bottom: 4px;">
+                    📋 พบสิทธิ์ทำแบบทดสอบค้างไว้ในเครื่องนี้
+                </div>
+                <div id="testerResumeInfo" style="font-size: 0.84rem; color: #555; margin-bottom: 12px;"></div>
+                <button type="button" id="btnResumeSurvey" class="btn-gold" onclick="resumeActiveSurvey()">
+                    เข้าสู่หน้าทำแบบสอบถามต่อทันที
+                </button>
+            </div>
+
             <div class="step-box" id="step1Box">
                 <div class="step-label">
                     <span class="step-num-badge">1</span>
@@ -1465,6 +1484,7 @@
                     <button type="button" id="btnToggleTesting" class="btn-testing-toggle is-open no-print"
                         onclick="toggleTestingStatus()">🟢 เปิดรับการทดสอบ</button>
                     <button class="btn-share" onclick="loadDashboardData(false)">🔄 รีเฟรชข้อมูล</button>
+                    <button class="btn-share" onclick="openDynamicQrDisplay()">🖥️ จอ QR หน้างาน (Dynamic)</button>
                     <button class="btn-share" onclick="openQrPosterModal()">🖨️ พิมพ์ป้าย QR หน้างาน</button>
                     <button class="btn-share" onclick="exportReportA4()">📥 Download Report (A4)</button>
                     <button class="btn-back-home" onclick="goHome()">🏠 กลับหน้าแรก</button>
@@ -1689,7 +1709,7 @@
         let testingStatusVersion = 0;
         let revealObserver = null;
         let datasetPreferMonthFirst = false;
-        let adminSessionCache = { passcode: '', eventGateKey: '', requireGateKey: false, testingOpen: true };
+        let adminSessionCache = { passcode: '', eventGateKey: '', requireGateKey: false, testingOpen: true, dynamicQrMode: false };
 
         let sensoryChannel = null;
         try {
@@ -1743,16 +1763,26 @@
             return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}:${parts.second}`;
         }
 
+        function getCookieValue(name) {
+            try {
+                if (!document.cookie) return '';
+                const prefix = name + '=';
+                const found = document.cookie.split(';').map(c => c.trim()).find(c => c.startsWith(prefix));
+                return found ? decodeURIComponent(found.slice(prefix.length)) : '';
+            } catch (e) { return ''; }
+        }
+
         function getOrCreateDeviceId() {
             const fp = [navigator.platform || '', screen.width + 'x' + screen.height, Intl.DateTimeFormat().resolvedOptions().timeZone || ''].join('|');
             try {
-                let uid = localStorage.getItem(DEVICE_UID_KEY) || sessionStorage.getItem(DEVICE_UID_KEY);
+                let uid = localStorage.getItem(DEVICE_UID_KEY) || sessionStorage.getItem(DEVICE_UID_KEY) || getCookieValue(DEVICE_UID_KEY);
                 if (!uid) {
                     const rand = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('dev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 12));
                     uid = rand + '::' + btoa(unescape(encodeURIComponent(fp))).slice(0, 16);
                 }
                 try { localStorage.setItem(DEVICE_UID_KEY, uid); } catch (e) { }
                 try { sessionStorage.setItem(DEVICE_UID_KEY, uid); } catch (e) { }
+                try { document.cookie = `${DEVICE_UID_KEY}=${encodeURIComponent(uid)}; max-age=2592000; path=/; SameSite=Lax`; } catch (e) { }
                 return uid;
             } catch (e) {
                 return 'fallback_' + btoa(unescape(encodeURIComponent(fp))).slice(0, 20);
@@ -1809,7 +1839,8 @@
                         passcode: String(parsed.passcode || ''),
                         eventGateKey: String(parsed.eventGateKey || ''),
                         requireGateKey: Boolean(parsed.requireGateKey),
-                        testingOpen: parsed.testingOpen !== false
+                        testingOpen: parsed.testingOpen !== false,
+                        dynamicQrMode: Boolean(parsed.dynamicQrMode)
                     };
                 }
             } catch (e) { }
@@ -1819,13 +1850,23 @@
             try { return sessionStorage.getItem(ACTIVE_SESSION_KEY) || localStorage.getItem(ACTIVE_SESSION_KEY) || ''; } catch (e) { return ''; }
         }
 
-        function clearSavedSession() {
-            try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) { }
-            try { sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) { }
+        function clearAdminSession() {
+            try { if (sessionStorage.getItem(ACTIVE_SESSION_KEY) === 'ADMIN') sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) { }
+            try { if (localStorage.getItem(ACTIVE_SESSION_KEY) === 'ADMIN') localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) { }
+            try { sessionStorage.removeItem(ADMIN_SESSION_CACHE_KEY); } catch (e) { }
+            adminSessionCache = { passcode: '', eventGateKey: '', requireGateKey: false, testingOpen: true, dynamicQrMode: false };
+        }
+
+        function clearTesterSession() {
+            try { if (sessionStorage.getItem(ACTIVE_SESSION_KEY) === 'TESTER') sessionStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) { }
+            try { if (localStorage.getItem(ACTIVE_SESSION_KEY) === 'TESTER') localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) { }
             try { sessionStorage.removeItem(ACTIVE_AUTH_PAYLOAD_KEY); } catch (e) { }
             try { localStorage.removeItem(ACTIVE_AUTH_PAYLOAD_KEY); } catch (e) { }
-            try { sessionStorage.removeItem(ADMIN_SESSION_CACHE_KEY); } catch (e) { }
-            adminSessionCache = { passcode: '', eventGateKey: '', requireGateKey: false, testingOpen: true };
+        }
+
+        function clearSavedSession() {
+            clearAdminSession();
+            clearTesterSession();
         }
 
         function saveTesterAuthPayload(phone, token) {
@@ -1895,9 +1936,33 @@
                 Swal.close();
                 if (!res.ok) {
                     if (res.testingClosed) applyPublicTestingStatus(false);
+                    if (res.alreadySubmitted) {
+                        markDeviceSubmitted();
+                        clearTesterSession();
+                        updateTesterResumeUI();
+                    }
+                    if (res.existingPhone && res.otpCode) {
+                        saveTesterAuthPayload(res.existingPhone, res.otpCode);
+                        saveSession('TESTER');
+                        updateTesterResumeUI();
+                        const choice = await Swal.fire({
+                            icon: 'info',
+                            title: 'พบสิทธิ์ที่ลงทะเบียนไว้แล้วในเครื่องนี้',
+                            text: res.message || `อุปกรณ์นี้ลงทะเบียนด้วยเบอร์ ${res.existingPhone} ไว้แล้ว`,
+                            confirmButtonText: 'เข้าทำแบบสอบถามด้วยเบอร์เดิม',
+                            showCancelButton: true,
+                            cancelButtonText: 'ปิด',
+                            confirmButtonColor: '#D4AF37'
+                        });
+                        if (choice.isConfirmed) openSurveyView();
+                        return;
+                    }
                     Swal.fire({ icon: 'error', title: 'ไม่สามารถออกรหัสได้', text: res.message || 'กรุณาตรวจสอบข้อมูลอีกครั้ง', confirmButtonColor: '#D4AF37' });
                     return;
                 }
+                saveTesterAuthPayload(phone, res.otpCode);
+                saveSession('TESTER');
+
                 const banner = document.getElementById('otpDisplayBanner');
                 const codeText = document.getElementById('otpIssuedText');
                 const expNote = document.getElementById('otpExpireNote');
@@ -1906,20 +1971,21 @@
                     banner.classList.remove('hidden');
                     banner.classList.add('fade-in');
                 }
-                if (expNote) expNote.textContent = `*รหัสมีอายุ ${res.expiresInMinutes || 30} นาที ผูกกับเบอร์และเครื่องนี้เท่านั้น (ห้ามส่งต่อ)`;
+                if (expNote) expNote.textContent = '*รหัสนี้จำไว้ในเครื่องนี้จนกว่าจะกดบันทึกคำตอบ (ห้ามส่งต่อ)';
 
                 await Swal.fire({
                     icon: 'success',
-                    title: res.reused ? 'รหัสเดิมของท่านที่ยังใช้งานได้' : 'ได้รับรหัสเข้าทดสอบแล้ว!',
-                    html: `<div style="margin:8px 0;font-size:0.95rem;color:#555;">รหัสผ่านครั้งเดียวสำหรับเบอร์ <b>${escapeHtml(phone)}</b> คือ</div><div style="font-size:2.2rem;font-weight:700;letter-spacing:6px;color:#B8860B;background:#fffdf2;border:2px dashed #D4AF37;border-radius:12px;padding:10px;margin:10px 0;">${escapeHtml(res.otpCode)}</div><div style="font-size:0.82rem;color:#777;">นำรหัส 6 หลักนี้กรอกในช่องที่ 2 เพื่อเข้าสู่แบบสอบถาม<br>(รหัสใช้ได้เฉพาะบนมือถือเครื่องนี้เท่านั้น)</div>`,
-                    confirmButtonText: 'กรอกใส่ช่องรหัสอัตโนมัติ',
+                    title: res.reused ? 'พบสิทธิ์เดิมของเครื่องนี้' : 'ได้รับรหัสเข้าทดสอบแล้ว!',
+                    html: `<div style="margin:8px 0;font-size:0.95rem;color:#555;">รหัสผ่านสำหรับเบอร์ <b>${escapeHtml(phone)}</b> คือ</div><div style="font-size:2.2rem;font-weight:700;letter-spacing:6px;color:#B8860B;background:#fffdf2;border:2px dashed #D4AF37;border-radius:12px;padding:10px;margin:10px 0;">${escapeHtml(res.otpCode)}</div><div style="font-size:0.82rem;color:#777;">ระบบจดจำเครื่องนี้ไว้แล้ว สามารถเข้าทำแบบสอบถามต่อได้จนกว่าจะกดบันทึกคำตอบ</div>`,
+                    confirmButtonText: 'เข้าทำแบบสอบถามทันที',
                     showCancelButton: true,
-                    cancelButtonText: 'พิมพ์รหัสเอง',
+                    cancelButtonText: 'อยู่หน้านี้ก่อน',
                     confirmButtonColor: '#D4AF37'
                 }).then((choice) => {
                     const passEl = document.getElementById('passcode');
-                    if (choice.isConfirmed && passEl) passEl.value = res.otpCode;
-                    else if (passEl) { passEl.value = ''; passEl.focus(); }
+                    if (passEl) passEl.value = res.otpCode;
+                    updateTesterResumeUI();
+                    if (choice.isConfirmed) openSurveyView();
                 });
             } catch (err) {
                 Swal.close();
@@ -1950,6 +2016,11 @@
                 Swal.close();
                 if (!res.ok) {
                     if (res.testingClosed) applyPublicTestingStatus(false);
+                    if (res.alreadySubmitted) {
+                        markDeviceSubmitted();
+                        clearTesterSession();
+                        updateTesterResumeUI();
+                    }
                     Swal.fire({ icon: 'error', title: 'เข้าสู่ระบบไม่สำเร็จ', text: res.message || 'รหัสผ่านไม่ถูกต้องหรือถูกใช้งานไปแล้ว', confirmButtonColor: '#D4AF37' });
                     return;
                 }
@@ -1986,7 +2057,8 @@
                         passcode: adminCode.trim(),
                         eventGateKey: res.eventGateKey || '',
                         requireGateKey: Boolean(res.requireGateKey),
-                        testingOpen: res.testingOpen !== false
+                        testingOpen: res.testingOpen !== false,
+                        dynamicQrMode: Boolean(res.dynamicQrMode)
                     };
                     saveAdminSessionCache();
                     saveSession('ADMIN');
@@ -2011,12 +2083,20 @@
             return qs ? `${baseUrl}?${qs}` : baseUrl;
         }
 
+        function openDynamicQrDisplay() {
+            saveAdminSessionCache();
+            window.open('qr.html', '_blank');
+        }
+
         function openQrPosterModal() {
             const targetUrl = buildParticipantScanUrl();
+            const dynNotice = adminSessionCache.dynamicQrMode
+                ? `<div style="margin-top:12px;padding:10px 12px;background:#fff3cd;border:1px solid #d4af37;border-radius:10px;font-size:0.82rem;color:#6d5322;text-align:left;">⚠️ <b>โหมด Dynamic QR กำลังเปิดใช้งานอยู่</b> — ป้ายกระดาษคงที่จะสแกนไม่ผ่าน กรุณาใช้ปุ่ม <b>🖥️ จอ QR หน้างาน (Dynamic)</b> แทน หรือปิดโหมด Dynamic ในหน้าจอนั้น</div>`
+                : '';
             Swal.fire({
                 title: '🖨️ ป้าย QR Code สำหรับผู้เข้าร่วมสแกน',
                 width: 600,
-                html: `<div style="text-align:center;padding:10px;"><div id="qrPosterPreviewBox" style="background:#fffdf7;border:3px solid #D4AF37;border-radius:20px;padding:24px;max-width:440px;margin:0 auto;"><div style="font-size:1.6rem;font-weight:700;color:#8a6d3b;letter-spacing:1px;">BLEND285</div><div style="font-size:1rem;color:#444;margin-bottom:14px;font-weight:600;">สแกน QR Code เพื่อทำแบบทดสอบ Sensory Test</div><div id="modalQrCanvas" style="display:flex;justify-content:center;margin:14px auto;background:#fff;padding:14px;border-radius:12px;width:fit-content;border:1px solid #eee;"></div><div style="font-size:0.86rem;color:#555;line-height:1.5;margin-top:10px;">1. สแกน QR Code ด้วยกล้องโทรศัพท์มือถือ<br>2. กรอกเบอร์มือถือของท่านเพื่อกดรับรหัสผ่าน 6 หลัก<br>3. กรอกรหัสที่ได้รับเพื่อเข้าทำแบบสอบถาม (1 สิทธิ์/วัน)</div><div style="font-size:0.72rem;color:#999;margin-top:10px;word-break:break-all;">${escapeHtml(targetUrl)}</div></div><div style="margin-top:16px;padding:12px;background:#f8f6f0;border-radius:12px;text-align:left;font-size:0.85rem;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:#5c461c;"><input type="checkbox" id="chkRequireGate" ${adminSessionCache.requireGateKey ? 'checked' : ''} onchange="toggleEventGateMode(this.checked)"> ล็อกให้เข้าได้เฉพาะผู้ที่สแกนป้าย QR หน้างานนี้เท่านั้น</label></div></div>`,
+                html: `<div style="text-align:center;padding:10px;"><div id="qrPosterPreviewBox" style="background:#fffdf7;border:3px solid #D4AF37;border-radius:20px;padding:24px;max-width:440px;margin:0 auto;"><div style="font-size:1.6rem;font-weight:700;color:#8a6d3b;letter-spacing:1px;">BLEND285</div><div style="font-size:1rem;color:#444;margin-bottom:14px;font-weight:600;">สแกน QR Code เพื่อทำแบบทดสอบ Sensory Test</div><div id="modalQrCanvas" style="display:flex;justify-content:center;margin:14px auto;background:#fff;padding:14px;border-radius:12px;width:fit-content;border:1px solid #eee;"></div><div style="font-size:0.86rem;color:#555;line-height:1.5;margin-top:10px;">1. สแกน QR Code ด้วยกล้องโทรศัพท์มือถือ<br>2. กรอกเบอร์มือถือของท่านเพื่อกดรับรหัสผ่าน 6 หลัก<br>3. กรอกรหัสที่ได้รับเพื่อเข้าทำแบบสอบถาม (1 สิทธิ์/วัน)</div><div style="font-size:0.72rem;color:#999;margin-top:10px;word-break:break-all;">${escapeHtml(targetUrl)}</div></div>${dynNotice}<div style="margin-top:16px;padding:12px;background:#f8f6f0;border-radius:12px;text-align:left;font-size:0.85rem;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:#5c461c;"><input type="checkbox" id="chkRequireGate" ${adminSessionCache.requireGateKey ? 'checked' : ''} onchange="toggleEventGateMode(this.checked)"> ล็อกให้เข้าได้เฉพาะผู้ที่สแกนป้าย QR หน้างานนี้เท่านั้น</label></div></div>`,
                 showCancelButton: true,
                 confirmButtonText: '🖨️ สั่งพิมพ์ป้าย A4',
                 cancelButtonText: 'ปิดหน้าต่าง',
@@ -2069,12 +2149,12 @@
 
         function openSurveyView() {
             if (hasDeviceSubmitted()) {
-                goHome();
+                goHome(true);
                 Swal.fire({ icon: 'warning', title: 'วันนี้เครื่องนี้ได้ทำแบบสอบถามไปแล้ว', text: 'ไม่สามารถทำแบบทดสอบซ้ำภายในวันเดียวกันได้', confirmButtonColor: '#D4AF37' });
                 return;
             }
             const authPayload = getTesterAuthPayload();
-            if (!authPayload) { goHome(); return; }
+            if (!authPayload) { goHome(true); return; }
             const badgeEl = document.getElementById('activeTesterBadge');
             if (badgeEl) {
                 badgeEl.textContent = `เบอร์ที่ยืนยันสิทธิ์: ${authPayload.phone}`;
@@ -2158,9 +2238,41 @@
             }
         }
 
+        function updateTesterResumeUI() {
+            const box = document.getElementById('testerResumeBanner');
+            const info = document.getElementById('testerResumeInfo');
+            const closedBanner = document.getElementById('testingClosedBanner');
+            const isClosed = closedBanner && !closedBanner.classList.contains('hidden');
+            const payload = getTesterAuthPayload();
+            if (box && payload && !hasDeviceSubmitted() && !isClosed) {
+                if (info) info.textContent = `เบอร์ ${payload.phone} (รหัส ${payload.token}) — กดปุ่มด้านล่างเพื่อทำต่อได้ทันที`;
+                box.classList.remove('hidden');
+                const phoneEl = document.getElementById('userPhone');
+                const passEl = document.getElementById('passcode');
+                if (phoneEl && !phoneEl.value) phoneEl.value = payload.phone;
+                if (passEl && !passEl.value) passEl.value = payload.token;
+            } else if (box) {
+                box.classList.add('hidden');
+            }
+        }
+
+        function resumeActiveSurvey() {
+            if (hasDeviceSubmitted()) {
+                goHome(true);
+                Swal.fire({ icon: 'warning', title: 'วันนี้เครื่องนี้ได้ทำแบบสอบถามไปแล้ว', text: 'ไม่สามารถทำแบบทดสอบซ้ำภายในวันเดียวกันได้', confirmButtonColor: '#D4AF37' });
+                return;
+            }
+            if (getTesterAuthPayload()) {
+                saveSession('TESTER');
+                openSurveyView();
+            }
+        }
+
         function applyPublicTestingStatus(isOpen) {
             const closed = !isOpen;
             const banner = document.getElementById('testingClosedBanner');
+            const resumeBanner = document.getElementById('testerResumeBanner');
+            const btnResume = document.getElementById('btnResumeSurvey');
             const step1 = document.getElementById('step1Box');
             const step2 = document.getElementById('step2Box');
             const phone = document.getElementById('userPhone');
@@ -2170,16 +2282,46 @@
             if (banner) banner.classList.toggle('hidden', !closed);
             if (step1) step1.classList.toggle('disabled-box', closed);
             if (step2) step2.classList.toggle('disabled-box', closed);
-            [phone, btnOtp, pass, btnLogin].forEach(el => { if (el) el.disabled = closed; });
+            [phone, btnOtp, pass, btnLogin, btnResume].forEach(el => { if (el) el.disabled = closed; });
+            if (closed && resumeBanner) resumeBanner.classList.add('hidden');
+            else updateTesterResumeUI();
         }
 
-        async function refreshPublicTestingStatus() {
+        async function refreshPublicTestingStatus(autoEnter = false) {
             try {
-                const res = await callAuthApi({ action: 'get_public_status' });
-                if (res && res.ok && typeof res.testingOpen === 'boolean') {
-                    applyPublicTestingStatus(res.testingOpen);
+                const res = await callAuthApi({
+                    action: 'get_public_status',
+                    deviceId: getOrCreateDeviceId(),
+                    gateKey: getStoredGateKey()
+                });
+                if (res && res.ok) {
+                    if (res.testingOpen === false) {
+                        applyPublicTestingStatus(false);
+                        return;
+                    }
+                    if (typeof res.testingOpen === 'boolean') applyPublicTestingStatus(res.testingOpen);
+                    if (res.deviceStatus === 'SUBMITTED') {
+                        markDeviceSubmitted();
+                        clearTesterSession();
+                        updateTesterResumeUI();
+                    } else if (res.deviceStatus === 'ACTIVE' && res.phone && res.otpCode) {
+                        saveTesterAuthPayload(res.phone, res.otpCode);
+                        saveSession('TESTER');
+                        if (autoEnter && !hasDeviceSubmitted()) openSurveyView();
+                        else updateTesterResumeUI();
+                    } else if (res.deviceStatus === 'NONE') {
+                        clearTesterSession();
+                        updateTesterResumeUI();
+                    } else if (res.deviceStatus === 'GATE_REQUIRED') {
+                        updateTesterResumeUI();
+                    } else if (autoEnter && !hasDeviceSubmitted() && getTesterAuthPayload()) {
+                        openSurveyView();
+                    }
                 }
-            } catch (e) { }
+            } catch (e) {
+                if (autoEnter && !hasDeviceSubmitted() && getTesterAuthPayload()) openSurveyView();
+                else updateTesterResumeUI();
+            }
         }
 
         function openDashboardView() {
@@ -2194,22 +2336,26 @@
             setTimeout(setupScrollReveal, 300);
         }
 
-        function goHome() {
+        function goHome(clearTester = false) {
             stopDashboardAutoRefresh();
-            clearSavedSession();
+            clearAdminSession();
+            if (clearTester) clearTesterSession();
             logoTaps = 0;
             const adminWrap = document.getElementById('adminLinkWrap');
             if (adminWrap) adminWrap.classList.add('hidden');
-            const passEl = document.getElementById('passcode');
-            if (passEl) passEl.value = '';
-            const bannerEl = document.getElementById('otpDisplayBanner');
-            if (bannerEl) bannerEl.classList.add('hidden');
+            if (clearTester) {
+                const passEl = document.getElementById('passcode');
+                if (passEl) passEl.value = '';
+                const bannerEl = document.getElementById('otpDisplayBanner');
+                if (bannerEl) bannerEl.classList.add('hidden');
+            }
             document.getElementById('surveyForm').classList.add('hidden');
             document.getElementById('dashboardSection').classList.add('hidden');
             const loginEl = document.getElementById('loginSection');
             loginEl.classList.remove('hidden');
             loginEl.classList.add('fade-in');
-            refreshPublicTestingStatus();
+            updateTesterResumeUI();
+            refreshPublicTestingStatus(false);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -2300,11 +2446,11 @@
                 surveyForm.addEventListener('input', saveFormDraft);
             }
             const savedSession = getSavedSession();
-            if (savedSession === 'TESTER' && getTesterAuthPayload()) openSurveyView();
-            else if (savedSession === 'ADMIN' && adminSessionCache.passcode) openDashboardView();
+            if (savedSession === 'ADMIN' && adminSessionCache.passcode) openDashboardView();
             else {
-                if (savedSession === 'ADMIN') clearSavedSession();
-                refreshPublicTestingStatus();
+                if (savedSession === 'ADMIN') clearAdminSession();
+                updateTesterResumeUI();
+                refreshPublicTestingStatus(true);
             }
         });
 
@@ -2330,13 +2476,13 @@
         function submitForm() {
             if (isSubmittingForm) return;
             if (hasDeviceSubmitted()) {
-                goHome();
+                goHome(true);
                 Swal.fire({ icon: 'warning', title: 'วันนี้เครื่องนี้ได้ทำแบบสอบถามไปแล้ว', text: 'ไม่สามารถทำแบบทดสอบซ้ำภายในวันเดียวกันได้', confirmButtonColor: '#D4AF37' });
                 return;
             }
             const authPayload = getTesterAuthPayload();
             if (!authPayload) {
-                goHome();
+                goHome(true);
                 Swal.fire('เซสชันหมดอายุ', 'กรุณากรอกเบอร์มือถือและรหัสผ่านเพื่อเข้าทำแบบสอบถามใหม่', 'warning');
                 return;
             }
@@ -2437,7 +2583,10 @@
                         if (!submitRes.ok) {
                             if (submitRes.testingClosed) {
                                 applyPublicTestingStatus(false);
-                                goHome();
+                                goHome(false);
+                            } else if (submitRes.alreadySubmitted) {
+                                markDeviceSubmitted();
+                                goHome(true);
                             }
                             Swal.fire({ icon: 'error', title: 'ไม่สามารถส่งคำตอบได้', text: submitRes.message || 'สิทธิ์ของท่านถูกใช้งานไปแล้วในวันนี้', confirmButtonColor: '#D4AF37' });
                             isSubmittingForm = false;
@@ -2450,7 +2599,7 @@
                         if (sensoryChannel) { try { sensoryChannel.postMessage({ type: 'NEW_SUBMISSION', ts: Date.now() }); } catch (e) { } }
 
                         resetSurveyFormUI();
-                        goHome();
+                        goHome(true);
                         Swal.fire({ icon: 'success', title: 'ส่งแบบสอบถามสำเร็จ', text: 'ขอบคุณที่ร่วมทดสอบ ระบบได้บันทึกผลเรียบร้อยแล้ว', confirmButtonColor: '#D4AF37' });
                     } catch (err) {
                         Swal.fire('Error', 'เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณากดส่งอีกครั้ง', 'error');
@@ -2634,6 +2783,7 @@
                 if (res && res.ok && Array.isArray(res.rows)) {
                     if (typeof res.eventGateKey === 'string') adminSessionCache.eventGateKey = res.eventGateKey;
                     if (typeof res.requireGateKey === 'boolean') adminSessionCache.requireGateKey = res.requireGateKey;
+                    if (typeof res.dynamicQrMode === 'boolean') adminSessionCache.dynamicQrMode = res.dynamicQrMode;
                     if (typeof res.testingOpen === 'boolean' && testingStatusVersion === statusVerBefore) {
                         adminSessionCache.testingOpen = res.testingOpen;
                         updateTestingToggleUI();
@@ -3576,12 +3726,12 @@
                     }
                 }
 
-                stage.innerHTML = '';
+                        stage.innerHTML = '';
                 Swal.close();
                 Swal.fire({
                     icon: 'success',
                     title: 'ดาวน์โหลด Report (A4) ความละเอียดสูงเรียบร้อย',
-                    text: `จัดหน้ากระดาษ A4 สมมาตรครบทุกกราฟ (หน้า 1) และตารางข้อมูล (รวมทั้งหมด ${totalPages} หน้า)`,
+                    text: `จัดหระดมมาตรครบทุกกราฟ (หน้า 1) และตารางข้อมูล (รวมทั้งหมด ${totalPages} หน้า)`,
                     confirmButtonColor: '#D4AF37'
                 });
             } catch (err) {
@@ -3598,7 +3748,7 @@
         function setupScrollReveal() {
             if (revealObserver) revealObserver.disconnect();
             revealObserver = new IntersectionObserver((entries) => {
-        ries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+                ries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
             }, { threshold: 0.05 });
             document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
         }
