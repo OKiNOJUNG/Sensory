@@ -353,9 +353,9 @@
 <body>
 
     <div id="loginBox" class="login-card">
-        <div class="brand-logo">BLEND285</div>
+        <div class="brand-logo" id="loginBrandLogo">BLEND285</div>
         <div class="sub-title">จอแสดง Dynamic QR Code หน้างาน (สำหรับคอมพิวเตอร์/แท็บเล็ตบูธ)</div>
-        <input type="password" id="adminPassInput" class="pass-input" placeholder="รหัสผู้จัดงาน"
+        <input type="password" id="adminPassInput" class="pass-input" placeholder="รหัสเปิดจอ QR หน้างาน"
             onkeydown="if(event.key==='Enter') loginDisplay()">
         <button type="button" id="btnLogin" class="btn-gold" onclick="loginDisplay()">เปิดหน้าจอ QR หน้างาน</button>
         <div id="loginError" class="err-msg"></div>
@@ -364,7 +364,7 @@
     <div id="displayShell" class="display-shell hidden">
         <div class="display-header">
             <div>
-                <div class="brand-logo">BLEND285</div>
+                <div class="brand-logo" id="displayBrandLogo">BLEND285</div>
                 <div style="font-size:0.95rem; color:#555; font-weight:600;">Sensory Test — จุดสแกนลงทะเบียนหน้างาน</div>
             </div>
             <div id="testingStatusPill" class="status-pill open">🟢 กำลังเปิดรับการทดสอบ</div>
@@ -394,9 +394,6 @@
                     1. สแกน QR Code ด้านซ้ายด้วยกล้องมือถือ หรือ LINE<br>
                     2. กรอก <b>เบอร์โทรศัพท์มือถือ</b> แล้วกดรับรหัสเข้าทดสอบ<br>
                     3. เข้าทำแบบสอบถามให้ครบและกด <b>ยืนยันส่งคำตอบ</b>
-                    <div style="margin-top:10px; font-size:0.86rem; color:#777;">
-                        *สงวนสิทธิ์ 1 เบอร์ / 1 เครื่อง ต่อ 1 ครั้งต่อวัน • รหัส QR เปลี่ยนอัตโนมัติทุก 2 นาที
-                    </div>
                 </div>
 
                 <div id="modeStatusBox" class="warn-box hidden"></div>
@@ -416,9 +413,11 @@
 
     <script>
         const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbzSy7YxqdrrzMqtl-MNGP_0iO059Rt2Xamx3O_lTAZgIGZYoHe7IUUOZXAnmWns7PX0/exec';
-        const ADMIN_SESSION_CACHE_KEY = 'sensory_2026_admin_session';
+        const QR_DISPLAY_SESSION_KEY = 'sensory_2026_qr_display_pass';
+        const BRAND_NAME_CACHE_KEY = 'sensory_2026_brand_name';
 
-        let adminPasscode = '';
+        let displayPasscode = '';
+        let currentBrandName = 'BLEND285';
         let stepSeconds = 120;
         let clockOffsetMs = 0;
         let tokenList = [];
@@ -429,6 +428,17 @@
         let tickTimer = null;
         let pollTimer = null;
         let wakeLockSentinel = null;
+
+        function applyBrandName(name) {
+            const safe = String(name || '').trim() || 'BLEND285';
+            currentBrandName = safe;
+            try { localStorage.setItem(BRAND_NAME_CACHE_KEY, safe); } catch (e) { }
+            document.title = `${safe} Sensory Test — จอแสดง Dynamic QR หน้างาน`;
+            const el1 = document.getElementById('loginBrandLogo');
+            const el2 = document.getElementById('displayBrandLogo');
+            if (el1) el1.textContent = safe;
+            if (el2) el2.textContent = safe;
+        }
 
         function getScanBaseUrl() {
             if (window.location.protocol === 'file:') {
@@ -454,22 +464,13 @@
             }
         }
 
-        function saveAdminPasscode(pass) {
-            adminPasscode = pass;
-            try {
-                const prev = JSON.parse(sessionStorage.getItem(ADMIN_SESSION_CACHE_KEY) || '{}');
-                prev.passcode = pass;
-                sessionStorage.setItem(ADMIN_SESSION_CACHE_KEY, JSON.stringify(prev));
-            } catch (e) { }
+        function saveDisplayPasscode(pass) {
+            displayPasscode = pass;
+            try { sessionStorage.setItem(QR_DISPLAY_SESSION_KEY, pass); } catch (e) { }
         }
 
-        function restoreAdminPasscode() {
-            try {
-                const raw = sessionStorage.getItem(ADMIN_SESSION_CACHE_KEY);
-                if (!raw) return '';
-                const parsed = JSON.parse(raw);
-                return (parsed && parsed.passcode) ? String(parsed.passcode) : '';
-            } catch (e) { return ''; }
+        function restoreDisplayPasscode() {
+            try { return sessionStorage.getItem(QR_DISPLAY_SESSION_KEY) || ''; } catch (e) { return ''; }
         }
 
         async function loginDisplay() {
@@ -478,7 +479,7 @@
             const btn = document.getElementById('btnLogin');
             const pass = (input.value || '').trim();
             if (!pass) {
-                errEl.textContent = 'กรุณากรอกรหัสผ่านผู้จัดงาน';
+                errEl.textContent = 'กรุณากรอกรหัสผ่านเปิดจอ QR หน้างาน';
                 input.focus();
                 return;
             }
@@ -491,7 +492,7 @@
                     errEl.textContent = (res && res.message) || 'รหัสผ่านไม่ถูกต้อง';
                     return;
                 }
-                saveAdminPasscode(pass);
+                saveDisplayPasscode(pass);
                 applyServerPayload(res);
                 enterDisplayView();
             } catch (e) {
@@ -513,10 +514,10 @@
         function logoutDisplay() {
             stopLoops();
             releaseWakeLock();
-            adminPasscode = '';
+            displayPasscode = '';
             renderedBucket = null;
             tokenList = [];
-            try { sessionStorage.removeItem(ADMIN_SESSION_CACHE_KEY); } catch (e) { }
+            try { sessionStorage.removeItem(QR_DISPLAY_SESSION_KEY); } catch (e) { }
             document.getElementById('adminPassInput').value = '';
             document.getElementById('loginError').textContent = '';
             document.getElementById('displayShell').classList.add('hidden');
@@ -524,6 +525,7 @@
         }
 
         function applyServerPayload(res) {
+            if (res && typeof res.brandName === 'string' && res.brandName.trim()) applyBrandName(res.brandName);
             if (typeof res.stepSeconds === 'number' && res.stepSeconds > 0) stepSeconds = res.stepSeconds;
             if (typeof res.serverNowMs === 'number') clockOffsetMs = res.serverNowMs - Date.now();
             if (Array.isArray(res.tokens) && res.tokens.length > 0) tokenList = res.tokens;
@@ -541,13 +543,13 @@
             const modeBox = document.getElementById('modeStatusBox');
             const btnDyn = document.getElementById('btnToggleDynMode');
             if (modeBox && btnDyn) {
-                modeBox.classList.remove('hidden');
                 if (dynamicQrMode) {
-                    modeBox.className = 'ok-box';
-                    modeBox.innerHTML = '🛡️ <b>เปิดล็อก Dynamic QR อยู่</b> — ผู้ที่ถ่ายรูป QR ส่งต่อจะสแกนไม่ผ่านเมื่อรหัสหมดอายุ';
+                    modeBox.classList.add('hidden');
+                    modeBox.innerHTML = '';
                     btnDyn.className = 'btn-sm danger';
                     btnDyn.textContent = 'ปิดล็อก Dynamic QR';
                 } else {
+                    modeBox.classList.remove('hidden');
                     modeBox.className = 'warn-box';
                     modeBox.innerHTML = '⚠️ <b>ยังไม่ได้เปิดล็อก Dynamic QR บนเซิร์ฟเวอร์</b> — กดปุ่ม <b>เปิดล็อก Dynamic QR</b> ด้านล่างเพื่อบังคับใช้รหัสหมุนเวียนจากจอนี้เท่านั้น';
                     btnDyn.className = 'btn-sm primary';
@@ -606,18 +608,18 @@
                 // Pre-fetch next token once only 1 token left ahead
                 const hasNext = tokenList.some(t => t.bucket === curBucket + 1);
                 if (!hasNext && !isSyncing) syncFromServer(false);
-            } else if (!isSyncing && adminPasscode) {
+            } else if (!isSyncing && displayPasscode) {
                 syncFromServer(false);
             }
         }
 
         async function syncFromServer(manual) {
-            if (isSyncing || !adminPasscode) return;
+            if (isSyncing || !displayPasscode) return;
             isSyncing = true;
             const syncEl = document.getElementById('syncInfoText');
             if (manual && syncEl) syncEl.textContent = 'กำลังซิงค์กับเซิร์ฟเวอร์...';
             try {
-                const res = await callApi({ action: 'get_dynamic_qr_token', passcode: adminPasscode });
+                const res = await callApi({ action: 'get_dynamic_qr_token', passcode: displayPasscode });
                 if (res && res.authError) {
                     logoutDisplay();
                     document.getElementById('loginError').textContent = res.message || 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่';
@@ -635,7 +637,7 @@
         }
 
         async function toggleDynamicMode() {
-            if (!adminPasscode) return;
+            if (!displayPasscode) return;
             const nextMode = !dynamicQrMode;
             const ok = confirm(nextMode
                 ? 'เปิดใช้งานโหมด Dynamic QR?\nผู้เข้าร่วมต้องสแกน QR จากหน้าจอนี้เท่านั้น (ป้ายกระดาษคงที่จะใช้ไม่ได้)'
@@ -645,7 +647,7 @@
             const btn = document.getElementById('btnToggleDynMode');
             if (btn) btn.disabled = true;
             try {
-                const res = await callApi({ action: 'update_dynamic_qr_mode', passcode: adminPasscode, dynamicQrMode: nextMode });
+                const res = await callApi({ action: 'update_dynamic_qr_mode', passcode: displayPasscode, dynamicQrMode: nextMode });
                 if (res && res.authError) {
                     logoutDisplay();
                     return;
@@ -696,16 +698,20 @@
         }
 
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && adminPasscode) {
+            if (!document.hidden && displayPasscode) {
                 requestWakeLock();
                 syncFromServer(false);
             }
         });
 
         document.addEventListener('DOMContentLoaded', async () => {
-            const savedPass = restoreAdminPasscode();
+            try {
+                const cachedBrand = localStorage.getItem(BRAND_NAME_CACHE_KEY);
+                if (cachedBrand) applyBrandName(cachedBrand);
+            } catch (e) { }
+            const savedPass = restoreDisplayPasscode();
             if (savedPass) {
-                adminPasscode = savedPass;
+                displayPasscode = savedPass;
                 try {
                     const res = await callApi({ action: 'get_dynamic_qr_token', passcode: savedPass });
                     if (res && res.ok) {
@@ -714,8 +720,12 @@
                         return;
                     }
                 } catch (e) { }
-                adminPasscode = '';
+                displayPasscode = '';
             }
+            try {
+                const pub = await callApi({ action: 'get_public_status' });
+                if (pub && pub.ok && pub.brandName) applyBrandName(pub.brandName);
+            } catch (e) { }
         });
     </script>
 </body>

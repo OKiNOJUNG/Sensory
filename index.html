@@ -714,6 +714,60 @@
             color: #fff;
         }
 
+        .brand-config-bar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: #fffdf5;
+            border: 1.5px solid rgba(212, 175, 55, 0.45);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+        }
+
+        .brand-config-bar label {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #8a6d3b;
+            white-space: nowrap;
+        }
+
+        .brand-config-bar input[type="text"] {
+            flex: 1;
+            min-width: 180px;
+            padding: 7px 12px;
+            font-size: 0.9rem;
+            border: 1.5px solid #e0d6b8;
+            border-radius: 8px;
+            background: #fff;
+            font-family: 'Prompt', sans-serif;
+            color: #333;
+            outline: none;
+        }
+
+        .brand-config-bar input[type="text"]:focus {
+            border-color: var(--gold-primary);
+        }
+
+        .btn-save-brand {
+            padding: 7px 16px;
+            background: linear-gradient(135deg, #D4AF37, #B8860B);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-save-brand:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .top-table tbody tr.clickable-row {
             cursor: pointer;
             transition: background 0.15s;
@@ -1186,6 +1240,7 @@
             .no-print,
             .header-row button,
             #btnToggleTesting,
+            #brandConfigBar,
             #dashboardFilterBar,
             #activeFilters,
             .auto-refresh-indicator,
@@ -1491,6 +1546,14 @@
                 </div>
             </div>
 
+            <div class="brand-config-bar no-print" id="brandConfigBar">
+                <label for="inputBrandName">🥃 ชื่อสุราที่ทดสอบ:</label>
+                <input type="text" id="inputBrandName" maxlength="60" placeholder="เช่น BLEND285, หงส์ทอง, แสงโสม"
+                    onkeydown="if(event.key==='Enter') saveBrandName()">
+                <button type="button" id="btnSaveBrandName" class="btn-save-brand" onclick="saveBrandName()">💾
+                    บันทึกชื่อสุรา</button>
+            </div>
+
             <div class="filter-bar no-print" id="dashboardFilterBar">
                 <div class="filter-item">
                     <label for="filterQ1">1. สถานที่ทดสอบ</label>
@@ -1552,7 +1615,7 @@
                     </div>
                     <div class="stat-card">
                         <div class="stat-val" id="blendDrinkerCount">0</div>
-                        <div class="stat-lbl">ผู้ดื่ม BLEND285 (คน)</div>
+                        <div class="stat-lbl" id="blendDrinkerLabel">ผู้ดื่ม BLEND285 (คน)</div>
                     </div>
                 </div>
 
@@ -1613,8 +1676,8 @@
 
                     <div class="chart-box chart-box-tall"
                         style="border: 2px solid var(--gold-primary); background: #fffcf0;">
-                        <div class="chart-title">6.2 ผลทดสอบ (เฉพาะกลุ่ม BLEND285) <span
-                                class="chart-highlight">Cross-Filter</span></div>
+                        <div class="chart-title"><span id="chartQ6FilteredTitleText">6.2 ผลทดสอบ (เฉพาะกลุ่ม
+                                BLEND285)</span> <span class="chart-highlight">Cross-Filter</span></div>
                         <div class="chart-wrapper"><canvas id="chartQ6_Filtered"></canvas></div>
                     </div>
                 </div>
@@ -1688,11 +1751,15 @@
         const SUBMITTED_DATE_KEY = 'sensory_2026_submitted_date';
         const EVENT_GATE_STORAGE_KEY = 'sensory_2026_event_gate_key';
         const SAVED_API_URL_KEY = 'sensory_2026_custom_api_url';
+        const BRAND_NAME_CACHE_KEY = 'sensory_2026_brand_name';
+        const DEFAULT_BRAND_NAME = 'BLEND285';
         const PENDING_TTL_MS = 10 * 60 * 1000;
         const AUTO_REFRESH_INTERVAL_MS = 5000;
         const CHART_COLORS = ['#D4AF37', '#B8860B', '#E6C670', '#8a6d3b', '#c9a24b', '#a67c52', '#d9c27e', '#9e8c6c'];
         const FILTER_LABELS = { q1: 'สถานที่', q2: 'เพศ', q3: 'ช่วงอายุ', q4: 'เครื่องดื่ม', q5: 'ความถี่', q6: 'ผลทดสอบ', q7: 'ความใกล้เคียง', dateFrom: 'ตั้งแต่', dateTo: 'ถึง' };
 
+        let currentBrandName = DEFAULT_BRAND_NAME;
+        let isSavingBrandName = false;
         let rawDashboardData = [];
         let lastFilteredData = [];
         let activeFilters = {};
@@ -1748,6 +1815,76 @@
             try { localStorage.setItem(SAVED_API_URL_KEY, defaultUrl); } catch (e) { }
             try { sessionStorage.setItem(SAVED_API_URL_KEY, defaultUrl); } catch (e) { }
             return defaultUrl;
+        }
+
+        function getActiveBrandName() {
+            return String(currentBrandName || '').trim() || DEFAULT_BRAND_NAME;
+        }
+
+        function applyBrandName(name, skipInputSync = false) {
+            const safe = String(name || '').trim() || DEFAULT_BRAND_NAME;
+            const changed = safe !== currentBrandName;
+            currentBrandName = safe;
+            try { localStorage.setItem(BRAND_NAME_CACHE_KEY, safe); } catch (e) { }
+            document.title = `${safe} — Sensory Test`;
+            const logoEl = document.getElementById('logoSecret');
+            if (logoEl) logoEl.textContent = safe;
+            const kpiLbl = document.getElementById('blendDrinkerLabel');
+            if (kpiLbl) kpiLbl.textContent = `ผู้ดื่ม ${safe} (คน)`;
+            const q6fTitle = document.getElementById('chartQ6FilteredTitleText');
+            if (q6fTitle) q6fTitle.textContent = `6.2 ผลทดสอบ (เฉพาะกลุ่ม ${safe})`;
+            const inputEl = document.getElementById('inputBrandName');
+            if (inputEl && !skipInputSync && document.activeElement !== inputEl) inputEl.value = safe;
+            return changed;
+        }
+
+        async function saveBrandName() {
+            if (isSavingBrandName) return;
+            if (!adminSessionCache.passcode) {
+                goHome(false);
+                Swal.fire('เซสชันหมดอายุ', 'กรุณาเข้าสู่ระบบผู้ดูแลใหม่อีกครั้ง', 'info');
+                return;
+            }
+            const inputEl = document.getElementById('inputBrandName');
+            const btnEl = document.getElementById('btnSaveBrandName');
+            const nextBrand = String((inputEl && inputEl.value) || '').trim().slice(0, 60);
+            if (!nextBrand) {
+                Swal.fire('กรุณาระบุชื่อสุรา', 'ชื่อสุราที่ทดสอบต้องไม่เป็นค่าว่าง', 'warning');
+                if (inputEl) inputEl.focus();
+                return;
+            }
+            isSavingBrandName = true;
+            if (btnEl) btnEl.disabled = true;
+            try {
+                const res = await callAuthApi({
+                    action: 'update_brand_name',
+                    passcode: adminSessionCache.passcode,
+                    brandName: nextBrand
+                });
+                if (res && res.authError) {
+                    goHome(false);
+                    Swal.fire('เซสชันหมดอายุ', res.message || 'กรุณาเข้าสู่ระบบผู้ดูแลใหม่อีกครั้ง', 'warning');
+                    return;
+                }
+                if (res && res.ok) {
+                    applyBrandName(res.brandName || nextBrand);
+                    updateDashboardState();
+                    Swal.fire({
+                        icon: 'success',
+                        title: `อัปเดตชื่อสุราเป็น "${getActiveBrandName()}" แล้ว`,
+                        text: 'ทุกหน้าจอ (หน้าแรก, จอ Dynamic QR, ป้าย QR และรายงาน A4) จะเปลี่ยนตามอัตโนมัติ',
+                        timer: 1800,
+                        showConfirmButton: false
+                    });
+                } else {
+                    Swal.fire('Error', (res && res.message) || 'ไม่สามารถบันทึกชื่อสุราได้', 'error');
+                }
+            } catch (e) {
+                Swal.fire('Error', 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', 'error');
+            } finally {
+                isSavingBrandName = false;
+                if (btnEl) btnEl.disabled = false;
+            }
         }
 
         function getTodayDateKey() {
@@ -2060,6 +2197,7 @@
                         testingOpen: res.testingOpen !== false,
                         dynamicQrMode: Boolean(res.dynamicQrMode)
                     };
+                    if (typeof res.brandName === 'string' && res.brandName.trim()) applyBrandName(res.brandName);
                     saveAdminSessionCache();
                     saveSession('ADMIN');
                     openDashboardView();
@@ -2090,13 +2228,14 @@
 
         function openQrPosterModal() {
             const targetUrl = buildParticipantScanUrl();
+            const brand = getActiveBrandName();
             const dynNotice = adminSessionCache.dynamicQrMode
                 ? `<div style="margin-top:12px;padding:10px 12px;background:#fff3cd;border:1px solid #d4af37;border-radius:10px;font-size:0.82rem;color:#6d5322;text-align:left;">⚠️ <b>โหมด Dynamic QR กำลังเปิดใช้งานอยู่</b> — ป้ายกระดาษคงที่จะสแกนไม่ผ่าน กรุณาใช้ปุ่ม <b>🖥️ จอ QR หน้างาน (Dynamic)</b> แทน หรือปิดโหมด Dynamic ในหน้าจอนั้น</div>`
                 : '';
             Swal.fire({
                 title: '🖨️ ป้าย QR Code สำหรับผู้เข้าร่วมสแกน',
                 width: 600,
-                html: `<div style="text-align:center;padding:10px;"><div id="qrPosterPreviewBox" style="background:#fffdf7;border:3px solid #D4AF37;border-radius:20px;padding:24px;max-width:440px;margin:0 auto;"><div style="font-size:1.6rem;font-weight:700;color:#8a6d3b;letter-spacing:1px;">BLEND285</div><div style="font-size:1rem;color:#444;margin-bottom:14px;font-weight:600;">สแกน QR Code เพื่อทำแบบทดสอบ Sensory Test</div><div id="modalQrCanvas" style="display:flex;justify-content:center;margin:14px auto;background:#fff;padding:14px;border-radius:12px;width:fit-content;border:1px solid #eee;"></div><div style="font-size:0.86rem;color:#555;line-height:1.5;margin-top:10px;">1. สแกน QR Code ด้วยกล้องโทรศัพท์มือถือ<br>2. กรอกเบอร์มือถือของท่านเพื่อกดรับรหัสผ่าน 6 หลัก<br>3. กรอกรหัสที่ได้รับเพื่อเข้าทำแบบสอบถาม (1 สิทธิ์/วัน)</div><div style="font-size:0.72rem;color:#999;margin-top:10px;word-break:break-all;">${escapeHtml(targetUrl)}</div></div>${dynNotice}<div style="margin-top:16px;padding:12px;background:#f8f6f0;border-radius:12px;text-align:left;font-size:0.85rem;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:#5c461c;"><input type="checkbox" id="chkRequireGate" ${adminSessionCache.requireGateKey ? 'checked' : ''} onchange="toggleEventGateMode(this.checked)"> ล็อกให้เข้าได้เฉพาะผู้ที่สแกนป้าย QR หน้างานนี้เท่านั้น</label></div></div>`,
+                html: `<div style="text-align:center;padding:10px;"><div id="qrPosterPreviewBox" style="background:#fffdf7;border:3px solid #D4AF37;border-radius:20px;padding:24px;max-width:440px;margin:0 auto;"><div style="font-size:1.6rem;font-weight:700;color:#8a6d3b;letter-spacing:1px;">${escapeHtml(brand)}</div><div style="font-size:1rem;color:#444;margin-bottom:14px;font-weight:600;">สแกน QR Code เพื่อทำแบบทดสอบ Sensory Test</div><div id="modalQrCanvas" style="display:flex;justify-content:center;margin:14px auto;background:#fff;padding:14px;border-radius:12px;width:fit-content;border:1px solid #eee;"></div><div style="font-size:0.86rem;color:#555;line-height:1.5;margin-top:10px;">1. สแกน QR Code ด้วยกล้องโทรศัพท์มือถือ<br>2. กรอกเบอร์มือถือของท่านเพื่อกดรับรหัสผ่าน 6 หลัก<br>3. กรอกรหัสที่ได้รับเพื่อเข้าทำแบบสอบถาม (1 สิทธิ์/วัน)</div><div style="font-size:0.72rem;color:#999;margin-top:10px;word-break:break-all;">${escapeHtml(targetUrl)}</div></div>${dynNotice}<div style="margin-top:16px;padding:12px;background:#f8f6f0;border-radius:12px;text-align:left;font-size:0.85rem;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;color:#5c461c;"><input type="checkbox" id="chkRequireGate" ${adminSessionCache.requireGateKey ? 'checked' : ''} onchange="toggleEventGateMode(this.checked)"> ล็อกให้เข้าได้เฉพาะผู้ที่สแกนป้าย QR หน้างานนี้เท่านั้น</label></div></div>`,
                 showCancelButton: true,
                 confirmButtonText: '🖨️ สั่งพิมพ์ป้าย A4',
                 cancelButtonText: 'ปิดหน้าต่าง',
@@ -2143,7 +2282,8 @@
         function printQrPosterWindow(targetUrl) {
             const win = window.open('', '_blank');
             if (!win) { Swal.fire('ถูกบล็อกป๊อปอัป', 'กรุณาอนุญาต Pop-up เพื่อพิมพ์ป้าย QR Code', 'warning'); return; }
-            win.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ป้ายสแกนเข้าทำแบบทดสอบ BLEND285 Sensory Test</title><link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><style>@page{size:A4 portrait;margin:15mm;}body{font-family:'Prompt',sans-serif;display:flex;align-items:center;justify-content:center;min-height:92vh;margin:0;background:#fff;}.poster{border:5px solid #D4AF37;border-radius:28px;padding:48px 40px;text-align:center;width:100%;max-width:650px;box-sizing:border-box;}.brand{font-size:3.2rem;font-weight:700;color:#8a6d3b;letter-spacing:3px;margin-bottom:6px;}.sub{font-size:1.45rem;font-weight:600;color:#333;margin-bottom:30px;}#qrBox{display:inline-block;padding:22px;border:2px solid #e5cf8e;border-radius:20px;background:#fff;margin-bottom:30px;}.steps{text-align:left;background:#fffdf5;border:1.5px solid #e6d296;border-radius:18px;padding:24px 30px;font-size:1.15rem;line-height:1.9;color:#333;}.note{margin-top:22px;font-size:0.9rem;color:#777;}</style></head><body><div class="poster"><div class="brand">BLEND285</div><div class="sub">แบบสอบถามการทดสอบสุรา (Sensory Test)</div><div id="qrBox"></div><div class="steps"><b>ขั้นตอนการเข้าร่วมทดสอบ (ทำในมือถือเครื่องเดียว):</b><br>1️⃣ สแกน QR Code ด้านบนด้วยกล้องมือถือ หรือแอป LINE<br>2️⃣ กรอก <b>เบอร์โทรศัพท์มือถือ</b> แล้วกดปุ่มรับรหัสผ่าน 6 หลัก<br>3️⃣ นำรหัสที่แสดงบนหน้าจอกรอกเข้าสู่แบบสอบถามทันที</div><div class="note">*สงวนสิทธิ์ผู้เข้าร่วม 1 เบอร์ / 1 เครื่อง ต่อ 1 ครั้งภายในวันจัดงาน</div></div><script>window.onload=function(){new QRCode(document.getElementById('qrBox'),{text:${JSON.stringify(targetUrl).replace(/</g, '\\u003c')},width:300,height:300,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});setTimeout(function(){window.print();},600);};<\/script></body></html>`);
+            const safeBrand = escapeHtml(getActiveBrandName());
+            win.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ป้ายสแกนเข้าทำแบบทดสอบ ${safeBrand} Sensory Test</title><link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><style>@page{size:A4 portrait;margin:15mm;}body{font-family:'Prompt',sans-serif;display:flex;align-items:center;justify-content:center;min-height:92vh;margin:0;background:#fff;}.poster{border:5px solid #D4AF37;border-radius:28px;padding:48px 40px;text-align:center;width:100%;max-width:650px;box-sizing:border-box;}.brand{font-size:3.2rem;font-weight:700;color:#8a6d3b;letter-spacing:3px;margin-bottom:6px;}.sub{font-size:1.45rem;font-weight:600;color:#333;margin-bottom:30px;}#qrBox{display:inline-block;padding:22px;border:2px solid #e5cf8e;border-radius:20px;background:#fff;margin-bottom:30px;}.steps{text-align:left;background:#fffdf5;border:1.5px solid #e6d296;border-radius:18px;padding:24px 30px;font-size:1.15rem;line-height:1.9;color:#333;}.note{margin-top:22px;font-size:0.9rem;color:#777;}</style></head><body><div class="poster"><div class="brand">${safeBrand}</div><div class="sub">แบบสอบถามการทดสอบสุรา (Sensory Test)</div><div id="qrBox"></div><div class="steps"><b>ขั้นตอนการเข้าร่วมทดสอบ (ทำในมือถือเครื่องเดียว):</b><br>1️⃣ สแกน QR Code ด้านบนด้วยกล้องมือถือ หรือแอป LINE<br>2️⃣ กรอก <b>เบอร์โทรศัพท์มือถือ</b> แล้วกดปุ่มรับรหัสผ่าน 6 หลัก<br>3️⃣ นำรหัสที่แสดงบนหน้าจอกรอกเข้าสู่แบบสอบถามทันที</div><div class="note">*สงวนสิทธิ์ผู้เข้าร่วม 1 เบอร์ / 1 เครื่อง ต่อ 1 ครั้งภายในวันจัดงาน</div></div><script>window.onload=function(){new QRCode(document.getElementById('qrBox'),{text:${JSON.stringify(targetUrl).replace(/</g, '\\u003c')},width:300,height:300,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});setTimeout(function(){window.print();},600);};<\/script></body></html>`);
             win.document.close();
         }
 
@@ -2295,6 +2435,7 @@
                     gateKey: getStoredGateKey()
                 });
                 if (res && res.ok) {
+                    if (typeof res.brandName === 'string' && res.brandName.trim()) applyBrandName(res.brandName);
                     if (res.testingOpen === false) {
                         applyPublicTestingStatus(false);
                         return;
@@ -2439,6 +2580,10 @@
         document.addEventListener('DOMContentLoaded', () => {
             captureUrlParams();
             getOrCreateDeviceId();
+            try {
+                const cachedBrand = localStorage.getItem(BRAND_NAME_CACHE_KEY);
+                applyBrandName(cachedBrand || DEFAULT_BRAND_NAME);
+            } catch (e) { applyBrandName(DEFAULT_BRAND_NAME); }
             restoreAdminSessionCache();
             const surveyForm = document.getElementById('surveyForm');
             if (surveyForm) {
@@ -2784,6 +2929,10 @@
                     if (typeof res.eventGateKey === 'string') adminSessionCache.eventGateKey = res.eventGateKey;
                     if (typeof res.requireGateKey === 'boolean') adminSessionCache.requireGateKey = res.requireGateKey;
                     if (typeof res.dynamicQrMode === 'boolean') adminSessionCache.dynamicQrMode = res.dynamicQrMode;
+                    if (typeof res.brandName === 'string' && res.brandName.trim()) {
+                        const brandChanged = applyBrandName(res.brandName);
+                        if (brandChanged) lastDataSignature = '';
+                    }
                     if (typeof res.testingOpen === 'boolean' && testingStatusVersion === statusVerBefore) {
                         adminSessionCache.testingOpen = res.testingOpen;
                         updateTestingToggleUI();
@@ -2999,16 +3148,19 @@
                 q6_filtered: { '512': [0, 0, 0], '524': [0, 0, 0], '536': [0, 0, 0] }
             };
 
+            const targetBrandNorm = getActiveBrandName().replace(/\s+/g, '').toLowerCase();
+
             filteredData.forEach(row => {
                 const f = extractRowFields(row);
-                let isBlend285 = false;
+                let isTargetBrand = false;
 
                 if (f.drinks) {
                     f.drinks.split(',').forEach(s => {
                         const item = s.trim();
                         if (!item) return;
                         count(counts.q4_items, item);
-                        if (/blend\s*285/i.test(item)) isBlend285 = true;
+                        const itemNorm = item.replace(/\s+/g, '').toLowerCase();
+                        if (targetBrandNorm && itemNorm.includes(targetBrandNorm)) isTargetBrand = true;
                     });
                 }
 
@@ -3018,11 +3170,11 @@
                 count(counts.q5, f.freq);
                 count(counts.q7, f.similar);
 
-                updateQ6(counts, f.r1, 0, isBlend285);
-                updateQ6(counts, f.r2, 1, isBlend285);
-                updateQ6(counts, f.r3, 2, isBlend285);
+                updateQ6(counts, f.r1, 0, isTargetBrand);
+                updateQ6(counts, f.r2, 1, isTargetBrand);
+                updateQ6(counts, f.r3, 2, isTargetBrand);
 
-                if (isBlend285) counts.blendDrinker++;
+                if (isTargetBrand) counts.blendDrinker++;
             });
 
             lastChartCounts = counts;
@@ -3438,6 +3590,7 @@
             const imgQ6 = renderHighResChartForA4('bar', c.q6, true);
             const imgQ6F = renderHighResChartForA4('bar', c.q6_filtered, true);
 
+            const safeBrand = escapeHtml(getActiveBrandName());
             const page1 = document.createElement('div');
             page1.className = 'a4-page';
             page1.innerHTML = `
@@ -3445,7 +3598,7 @@
                     ${buildA4FilterBarHtml(filterText)}
                     <div class="a4-page-header">
                         <div>
-                            <h1>BLEND285 SENSORY TEST REPORT</h1>
+                            <h1>${safeBrand} SENSORY TEST REPORT</h1>
                             <div style="font-size:0.88rem; color:#555; margin-top:2px;">
                                 สรุปผลการทดสอบสุรา Sensory Test
                             </div>
@@ -3462,7 +3615,7 @@
                             <span class="kpi-val">${escapeHtml(totalCount)}</span>
                         </div>
                         <div class="a4-kpi-card">
-                            <span class="kpi-label">ผู้ดื่ม BLEND285 (คน)</span>
+                            <span class="kpi-label">ผู้ดื่ม ${safeBrand} (คน)</span>
                             <span class="kpi-val">${escapeHtml(blendCount)}</span>
                         </div>
                     </div>
@@ -3500,13 +3653,13 @@
                         <div class="a4-chart-img-wrap"><img src="${imgQ6}" alt="Chart Q6"></div>
                     </div>
                     <div class="a4-chart-card highlight-card">
-                        <div class="a4-chart-title">6.2 ผลทดสอบ (เฉพาะกลุ่ม BLEND285)</div>
+                        <div class="a4-chart-title">6.2 ผลทดสอบ (เฉพาะกลุ่ม ${safeBrand})</div>
                         <div class="a4-chart-img-wrap"><img src="${imgQ6F}" alt="Chart Q6 Filtered"></div>
                     </div>
                 </div>
 
                 <div class="a4-page-footer">
-                    <span>BLEND285 Sensory Test — รายงานสรุปผลการทดสอบความละเอียดสูง</span>
+                    <span>${safeBrand} Sensory Test — รายงานสรุปผลการทดสอบความละเอียดสูง</span>
                     <span>หน้า 1 (สรุปกราฟทั้งหมด)</span>
                 </div>
             `;
@@ -3577,7 +3730,7 @@
                 </div>
 
                 <div class="a4-page-footer">
-                    <span>BLEND285 Sensory Test — ตารางข้อมูลผู้กรอกแบบฟอร์มครบทุกช่อง</span>
+                    <span>${escapeHtml(getActiveBrandName())} Sensory Test — ตารางข้อมูลผู้กรอกแบบฟอร์มครบทุกช่อง</span>
                     <span class="a4-page-num-footer"></span>
                 </div>
             `;
@@ -3637,11 +3790,11 @@
                         tbody.appendChild(tr);
 
                         if (tableEl.offsetHeight > tableWrap.clientHeight && tbody.children.length > 1) {
-                            tbody.removeChild(tr);
+                                    tbody.removeChild(tr);
                             tablePagesMeta.push({ el: currentPage, start: pageStart, end: rowNum - 1 });
 
                             currentPage = buildA4TablePageShell(dateStr, filterText);
-                            stage.appendChild(currentPage);
+                   age.appendChild(currentPage);
                             tableWrap = currentPage.querySelector('.a4-table-wrap');
                             tableEl = currentPage.querySelector('.a4-report-table');
                             tbody = tableEl.querySelector('tbody');
@@ -3703,8 +3856,10 @@
                         pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
                     }
 
-                    pdf.save(`BlendSignature_Report_A4_${fileDate}.pdf`);
+                    const safeFileBrand = getActiveBrandName().replace(/[^A-Za-z0-9ก-๙_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Sensory';
+                    pdf.save(`${safeFileBrand}_Report_A4_${fileDate}.pdf`);
                 } else {
+                    const safeFileBrand = getActiveBrandName().replace(/[^A-Za-z0-9ก-๙_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Sensory';
                     for (let i = 0; i < allPages.length; i++) {
                         const canvas = await html2canvas(allPages[i], {
                             scale: 2.5,
@@ -3718,7 +3873,7 @@
                         });
                         const imgData = canvas.toDataURL('image/png', 1.0);
                         const link = document.createElement('a');
-                        link.download = `BlendSignature_Report_A4_Page${i + 1}_${fileDate}.png`;
+                        link.download = `${safeFileBrand}_Report_A4_Page${i + 1}_${fileDate}.png`;
                         link.href = imgData;
                         document.body.appendChild(link);
                         link.click();
